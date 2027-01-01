@@ -14,7 +14,10 @@ if (!firebase.apps.length) {
 }
 
 window.SLIDES_PATH = "slides";
+window.FORMS_PATH = "forms";
+window.DEPTS_PATH = "departments";
 window.SETTINGS_PATH = "settings/slider";
+window.META_PATH = "settings/meta";
 window.rtdb = firebase.database();
 window.fbAuth = firebase.auth();
 window.fbStorage = firebase.storage();

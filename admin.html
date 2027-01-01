@@ -709,6 +709,123 @@
             line-height: 1.8;
             color: #334155;
         }
+
+        .main-nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+
+        .main-tab-btn {
+            font-family: 'Cairo', sans-serif;
+            border: 1.5px solid rgba(212, 168, 67, 0.35);
+            background: white;
+            color: var(--primary-blue);
+            padding: 12px 20px;
+            border-radius: 14px;
+            font-weight: 800;
+            font-size: 0.94rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 12px rgba(30, 58, 95, 0.06);
+            transition: all 0.2s ease;
+        }
+
+        .main-tab-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent-gold);
+        }
+
+        .main-tab-btn.active {
+            background: var(--gradient-hero);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 8px 20px rgba(30, 58, 95, 0.22);
+        }
+
+        .main-tab-btn .tab-count {
+            background: rgba(212, 168, 67, 0.2);
+            color: var(--primary-blue);
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+        }
+
+        .main-tab-btn.active .tab-count {
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--accent-gold-light);
+        }
+
+        .items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .item-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 14px 16px;
+            border-radius: 14px;
+            border: 1.5px solid #e5e7eb;
+            background: #fafbfd;
+            flex-wrap: wrap;
+        }
+
+        .item-row.featured-row {
+            border-color: rgba(231, 76, 60, 0.35);
+            background: #fff8f8;
+        }
+
+        .item-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .item-icon-box {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--gradient-hero);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            flex-shrink: 0;
+        }
+
+        .item-row.featured-row .item-icon-box {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+        .item-text h4 {
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: var(--primary-blue);
+            margin-bottom: 2px;
+        }
+
+        .item-text .item-sub {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            word-break: break-all;
+        }
+
+        .item-row-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
     </style>
 </head>
 <body>
@@ -783,6 +900,25 @@
     <main id="dashboard-view" class="container" style="display:none;">
         <div id="firestore-warning" class="alert alert-danger" style="display:none;"></div>
 
+        <div class="main-nav-tabs" id="dashboard-tabs">
+            <button type="button" class="main-tab-btn active" data-panel="panel-slides">
+                <i class="fas fa-images"></i>
+                <span>السلايدر (الصور)</span>
+                <span class="tab-count" id="tab-slides-count">0</span>
+            </button>
+            <button type="button" class="main-tab-btn" data-panel="panel-forms">
+                <i class="fas fa-file-alt"></i>
+                <span>الاستمارات (الروابط)</span>
+                <span class="tab-count" id="tab-forms-count">0</span>
+            </button>
+            <button type="button" class="main-tab-btn" data-panel="panel-depts">
+                <i class="fas fa-sitemap"></i>
+                <span>الشعب</span>
+                <span class="tab-count" id="tab-depts-count">0</span>
+            </button>
+        </div>
+
+        <div id="panel-slides">
         <div class="grid-2">
             <!-- Add New Slide -->
             <section class="card">
@@ -904,6 +1040,131 @@
                 </div>
             </div>
         </section>
+        </div>
+
+        <!-- Forms Management Panel -->
+        <div id="panel-forms" style="display:none;">
+            <div class="grid-2">
+                <section class="card">
+                    <div class="card-title">
+                        <span><i class="fas fa-plus-circle"></i> إضافة رابط استمارة جديد</span>
+                    </div>
+                    <form id="add-form-link-form">
+                        <div class="form-group">
+                            <label class="form-label" for="form-title-input">اسم الاستمارة</label>
+                            <input type="text" id="form-title-input" class="form-control" placeholder="مثال: استمارة التصريح الأمني" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="form-url-input">رابط الاستمارة (URL)</label>
+                            <input type="url" id="form-url-input" class="form-control" placeholder="https://example.com/form" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="form-desc-input">وصف مختصر (اختياري)</label>
+                            <input type="text" id="form-desc-input" class="form-control" placeholder="مثال: تحميل الاستمارة">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="form-icon-select">الأيقونة</label>
+                            <select id="form-icon-select" class="form-control">
+                                <option value="fas fa-file-signature">مستند / استمارة</option>
+                                <option value="fas fa-building">مبنى / منشآت</option>
+                                <option value="fas fa-door-open">دخول / اتحادات</option>
+                                <option value="fas fa-car">عجلات / مركبات</option>
+                                <option value="fas fa-id-badge">هوية</option>
+                                <option value="fas fa-dolly">مواد / نقل</option>
+                                <option value="fas fa-file-alt">نموذج عام</option>
+                                <option value="fas fa-link">رابط</option>
+                            </select>
+                        </div>
+                        <label class="checkbox-row">
+                            <input type="checkbox" id="form-featured-input">
+                            <span>تمييز الاستمارة باللون الأحمر (مهمة)</span>
+                        </label>
+                        <button type="submit" id="add-form-submit-btn" class="btn btn-gold" style="width:100%; margin-top:8px;">
+                            <i class="fas fa-save"></i> إضافة الاستمارة للموقع
+                        </button>
+                    </form>
+                </section>
+
+                <section class="card">
+                    <div class="card-title">
+                        <span><i class="fas fa-list"></i> الاستمارات الحالية (<span id="forms-count">0</span>)</span>
+                        <button type="button" id="restore-forms-btn" class="btn btn-soft btn-sm">
+                            <i class="fas fa-undo"></i> استعادة الافتراضية
+                        </button>
+                    </div>
+                    <div id="forms-list" class="items-list">
+                        <div class="empty-list">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>جاري تحميل الاستمارات...</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- Departments Management Panel -->
+        <div id="panel-depts" style="display:none;">
+            <div class="grid-2">
+                <section class="card">
+                    <div class="card-title">
+                        <span><i class="fas fa-plus-circle"></i> إضافة شعبة جديدة</span>
+                    </div>
+                    <form id="add-dept-form">
+                        <div class="form-group">
+                            <label class="form-label" for="dept-name-input">اسم الشعبة</label>
+                            <input type="text" id="dept-name-input" class="form-control" placeholder="مثال: شعبة المتابعة" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="dept-short-input">الاسم المختصر في البطاقة (اختياري)</label>
+                            <input type="text" id="dept-short-input" class="form-control" placeholder="مثال: المتابعة">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="dept-desc-input">الوصف (اختياري)</label>
+                            <input type="text" id="dept-desc-input" class="form-control" placeholder="مثال: متابعة وتقييم الطلبات">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="dept-url-input">رابط الشعبة (اختياري)</label>
+                            <input type="url" id="dept-url-input" class="form-control" placeholder="https://example.com (اتركه فارغاً بدون رابط)">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="dept-icon-select">الأيقونة</label>
+                            <select id="dept-icon-select" class="form-control">
+                                <option value="fas fa-eye">متابعة (عين)</option>
+                                <option value="fas fa-id-card">الهويات (بطاقة)</option>
+                                <option value="fas fa-building">الإدارية (مبنى)</option>
+                                <option value="fas fa-shield-alt">الأمن والسلامة (درع)</option>
+                                <option value="fas fa-file-signature">التصاريح (توقيع)</option>
+                                <option value="fas fa-laptop-code">التحول الرقمي (حاسوب)</option>
+                                <option value="fas fa-sitemap">شعبة عامة</option>
+                                <option value="fas fa-users">فريق / موظفون</option>
+                            </select>
+                        </div>
+                        <label class="checkbox-row">
+                            <input type="checkbox" id="dept-featured-input">
+                            <span>تمييز الشعبة باللون الأحمر</span>
+                        </label>
+                        <button type="submit" id="add-dept-submit-btn" class="btn btn-gold" style="width:100%; margin-top:8px;">
+                            <i class="fas fa-save"></i> إضافة الشعبة للموقع
+                        </button>
+                    </form>
+                </section>
+
+                <section class="card">
+                    <div class="card-title">
+                        <span><i class="fas fa-sitemap"></i> الشعب الحالية (<span id="depts-count">0</span>)</span>
+                        <button type="button" id="restore-depts-btn" class="btn btn-soft btn-sm">
+                            <i class="fas fa-undo"></i> استعادة الافتراضية
+                        </button>
+                    </div>
+                    <div id="depts-list" class="items-list">
+                        <div class="empty-list">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>جاري تحميل الشعب...</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
     </main>
 
     <!-- Replace Image Modal -->
@@ -1003,6 +1264,102 @@
         </div>
     </div>
 
+    <!-- Edit Form Modal -->
+    <div id="edit-form-modal" class="modal-backdrop">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-edit" style="color:var(--accent-gold);"></i> تعديل الاستمارة</h3>
+                <button type="button" class="close-btn" id="close-edit-form-modal">&times;</button>
+            </div>
+            <form id="edit-form-link-form">
+                <input type="hidden" id="edit-form-id">
+                <div class="form-group">
+                    <label class="form-label" for="edit-form-title">اسم الاستمارة</label>
+                    <input type="text" id="edit-form-title" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="edit-form-url">رابط الاستمارة</label>
+                    <input type="url" id="edit-form-url" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="edit-form-desc">وصف مختصر (اختياري)</label>
+                    <input type="text" id="edit-form-desc" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="edit-form-icon">الأيقونة</label>
+                    <select id="edit-form-icon" class="form-control">
+                        <option value="fas fa-file-signature">مستند / استمارة</option>
+                        <option value="fas fa-building">مبنى / منشآت</option>
+                        <option value="fas fa-door-open">دخول / اتحادات</option>
+                        <option value="fas fa-car">عجلات / مركبات</option>
+                        <option value="fas fa-id-badge">هوية</option>
+                        <option value="fas fa-dolly">مواد / نقل</option>
+                        <option value="fas fa-file-alt">نموذج عام</option>
+                        <option value="fas fa-link">رابط</option>
+                    </select>
+                </div>
+                <label class="checkbox-row">
+                    <input type="checkbox" id="edit-form-featured">
+                    <span>تمييز باللون الأحمر</span>
+                </label>
+                <div style="display:flex; gap:10px; margin-top:14px;">
+                    <button type="submit" class="btn btn-primary" style="flex:1;"><i class="fas fa-save"></i> حفظ</button>
+                    <button type="button" class="btn btn-soft" id="cancel-edit-form-btn">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Department Modal -->
+    <div id="edit-dept-modal" class="modal-backdrop">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-edit" style="color:var(--accent-gold);"></i> تعديل الشعبة</h3>
+                <button type="button" class="close-btn" id="close-edit-dept-modal">&times;</button>
+            </div>
+            <form id="edit-dept-form">
+                <input type="hidden" id="edit-dept-id">
+                <div class="form-group">
+                    <label class="form-label" for="edit-dept-name">اسم الشعبة</label>
+                    <input type="text" id="edit-dept-name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="edit-dept-short">الاسم المختصر في البطاقة</label>
+                    <input type="text" id="edit-dept-short" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="edit-dept-desc">الوصف</label>
+                    <input type="text" id="edit-dept-desc" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="edit-dept-url">رابط الشعبة (اختياري)</label>
+                    <input type="url" id="edit-dept-url" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="edit-dept-icon">الأيقونة</label>
+                    <select id="edit-dept-icon" class="form-control">
+                        <option value="fas fa-eye">متابعة (عين)</option>
+                        <option value="fas fa-id-card">الهويات (بطاقة)</option>
+                        <option value="fas fa-building">الإدارية (مبنى)</option>
+                        <option value="fas fa-shield-alt">الأمن والسلامة (درع)</option>
+                        <option value="fas fa-file-signature">التصاريح (توقيع)</option>
+                        <option value="fas fa-laptop-code">التحول الرقمي (حاسوب)</option>
+                        <option value="fas fa-sitemap">شعبة عامة</option>
+                        <option value="fas fa-users">فريق / موظفون</option>
+                    </select>
+                </div>
+                <label class="checkbox-row">
+                    <input type="checkbox" id="edit-dept-featured">
+                    <span>تمييز باللون الأحمر</span>
+                </label>
+                <div style="display:flex; gap:10px; margin-top:14px;">
+                    <button type="submit" class="btn btn-primary" style="flex:1;"><i class="fas fa-save"></i> حفظ</button>
+                    <button type="button" class="btn btn-soft" id="cancel-edit-dept-btn">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div id="toast-container" class="toast-container"></div>
 
     <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-app-compat.js"></script>
@@ -1016,12 +1373,37 @@
         const auth = window.fbAuth;
         const storage = window.fbStorage;
         const SLIDES_PATH = window.SLIDES_PATH;
+        const FORMS_PATH = window.FORMS_PATH;
+        const DEPTS_PATH = window.DEPTS_PATH;
         const SETTINGS_PATH = window.SETTINGS_PATH;
+        const META_PATH = window.META_PATH;
         const serverTimestamp = () => firebase.database.ServerValue.TIMESTAMP;
+
+        const DEFAULT_FORMS = [
+            { title: 'استمارة التصريح الأمني', url: 'https://tasreehamnee-ux.github.io/tasreeh.com/', desc: 'تحميل الاستمارة', icon: 'fas fa-file-signature', featured: true, order: 1 },
+            { title: 'تصريح إقامة أنشطة داخل المنشآت', url: 'https://tasreehamnee-ux.github.io/estmaraa.in/', desc: '', icon: 'fas fa-building', featured: false, order: 2 },
+            { title: 'تصريح دخول الاتحادات', url: 'https://tasreehamnee-ux.github.io/etehad.com/', desc: '', icon: 'fas fa-door-open', featured: false, order: 3 },
+            { title: 'منح تخويل عجلات', url: 'https://tasreehamnee-ux.github.io/estmaraa.com/', desc: '', icon: 'fas fa-car', featured: false, order: 4 },
+            { title: 'منح استمارة هوية', url: 'https://tasreehamnee-ux.github.io/estee.in/', desc: '', icon: 'fas fa-id-badge', featured: false, order: 5 },
+            { title: 'إخراج وإدخال مواد', url: 'https://tasreehamnee-ux.github.io/estimara.id/', desc: '', icon: 'fas fa-dolly', featured: false, order: 6 }
+        ];
+
+        const DEFAULT_DEPTS = [
+            { name: 'شعبة المتابعة', shortName: 'المتابعة', desc: 'متابعة وتقييم الطلبات', url: 'https://tasreehamnee-ux.github.io/almt.com/', icon: 'fas fa-eye', featured: true, order: 1 },
+            { name: 'شعبة الهويات', shortName: 'الهويات', desc: 'إصدار الهويات الأمنية', url: '', icon: 'fas fa-id-card', featured: false, order: 2 },
+            { name: 'شعبة الإدارية', shortName: 'الإدارية', desc: 'الشؤون الإدارية', url: '', icon: 'fas fa-building', featured: false, order: 3 },
+            { name: 'شعبة الأمن والسلامة', shortName: 'الأمن والسلامة', desc: 'تأمين الفعاليات', url: '', icon: 'fas fa-shield-alt', featured: false, order: 4 },
+            { name: 'شعبة التصاريح الأمنية', shortName: 'التصاريح', desc: 'معالجة طلبات التصاريح', url: '', icon: 'fas fa-file-signature', featured: false, order: 5 },
+            { name: 'شعبة التحول الرقمي', shortName: 'التحول الرقمي', desc: 'الأنظمة الرقمية', url: '', icon: 'fas fa-laptop-code', featured: false, order: 6 }
+        ];
 
         // State
         let slides = [];
+        let forms = [];
+        let depts = [];
         let slidesRefListener = null;
+        let formsRefListener = null;
+        let deptsRefListener = null;
         let addMode = 'file';
         let addSelectedFile = null;
         let swapMode = 'file';
@@ -1254,11 +1636,68 @@
             showToast('تم تسجيل الخروج');
         });
 
+        // Main Section Tabs
+        document.querySelectorAll('#dashboard-tabs .main-tab-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#dashboard-tabs .main-tab-btn').forEach((b) => b.classList.remove('active'));
+                btn.classList.add('active');
+                const target = btn.dataset.panel;
+                ['panel-slides', 'panel-forms', 'panel-depts'].forEach((id) => {
+                    document.getElementById(id).style.display = id === target ? 'block' : 'none';
+                });
+            });
+        });
+
         // Dashboard Listeners
         function stopDashboardListeners() {
             if (slidesRefListener) {
                 slidesRefListener.off();
                 slidesRefListener = null;
+            }
+            if (formsRefListener) {
+                formsRefListener.off();
+                formsRefListener = null;
+            }
+            if (deptsRefListener) {
+                deptsRefListener.off();
+                deptsRefListener = null;
+            }
+        }
+
+        async function seedDefaultsIfNeeded() {
+            try {
+                const metaSnap = await rtdb.ref(META_PATH).get();
+                const meta = metaSnap.val() || {};
+
+                if (!meta.formsInitialized) {
+                    const formsSnap = await rtdb.ref(FORMS_PATH).get();
+                    if (!formsSnap.exists()) {
+                        for (const item of DEFAULT_FORMS) {
+                            await rtdb.ref(FORMS_PATH).push().set({
+                                ...item,
+                                createdAt: serverTimestamp(),
+                                updatedAt: serverTimestamp()
+                            });
+                        }
+                    }
+                    await rtdb.ref(META_PATH).update({ formsInitialized: true });
+                }
+
+                if (!meta.deptsInitialized) {
+                    const deptsSnap = await rtdb.ref(DEPTS_PATH).get();
+                    if (!deptsSnap.exists()) {
+                        for (const item of DEFAULT_DEPTS) {
+                            await rtdb.ref(DEPTS_PATH).push().set({
+                                ...item,
+                                createdAt: serverTimestamp(),
+                                updatedAt: serverTimestamp()
+                            });
+                        }
+                    }
+                    await rtdb.ref(META_PATH).update({ deptsInitialized: true });
+                }
+            } catch (err) {
+                console.warn('Auto-seed skipped:', err);
             }
         }
 
@@ -1279,6 +1718,8 @@
                 console.warn('Settings load skipped:', err);
             }
 
+            await seedDefaultsIfNeeded();
+
             // Listen to Slides
             slidesRefListener = rtdb.ref(SLIDES_PATH).orderByChild('order');
             slidesRefListener.on('value', (snapshot) => {
@@ -1291,11 +1732,50 @@
                 });
                 slides.sort((a, b) => (a.order || 0) - (b.order || 0));
                 slidesCountEl.textContent = String(slides.length);
+                document.getElementById('tab-slides-count').textContent = String(slides.length);
                 renderSlidesList();
             }, (error) => {
                 console.error('Realtime Database read error:', error);
-                firestoreWarning.textContent = 'تعذر الوصول إلى Realtime Database. تأكد من تطبيق قواعد الأمان (database.rules.json) في تبويب Rules.';
+                firestoreWarning.textContent = 'تعذر الوصول إلى Realtime Database. تأكد من تحديث قواعد الأمان (database.rules.json) في تبويب Rules.';
                 firestoreWarning.style.display = 'flex';
+            });
+
+            // Listen to Forms
+            formsRefListener = rtdb.ref(FORMS_PATH).orderByChild('order');
+            formsRefListener.on('value', (snapshot) => {
+                forms = [];
+                snapshot.forEach((childSnap) => {
+                    const data = childSnap.val();
+                    if (data) {
+                        forms.push({ id: childSnap.key, ...data });
+                    }
+                });
+                forms.sort((a, b) => (a.order || 0) - (b.order || 0));
+                document.getElementById('forms-count').textContent = String(forms.length);
+                document.getElementById('tab-forms-count').textContent = String(forms.length);
+                renderFormsList();
+            }, (error) => {
+                console.error('Forms read error:', error);
+                firestoreWarning.textContent = 'تأكد من تحديث قواعد Realtime Database (database.rules.json) لتفعيل صلاحية قسم الاستمارات والشعب.';
+                firestoreWarning.style.display = 'flex';
+            });
+
+            // Listen to Departments
+            deptsRefListener = rtdb.ref(DEPTS_PATH).orderByChild('order');
+            deptsRefListener.on('value', (snapshot) => {
+                depts = [];
+                snapshot.forEach((childSnap) => {
+                    const data = childSnap.val();
+                    if (data) {
+                        depts.push({ id: childSnap.key, ...data });
+                    }
+                });
+                depts.sort((a, b) => (a.order || 0) - (b.order || 0));
+                document.getElementById('depts-count').textContent = String(depts.length);
+                document.getElementById('tab-depts-count').textContent = String(depts.length);
+                renderDeptsList();
+            }, (error) => {
+                console.error('Departments read error:', error);
             });
         }
 
@@ -1771,6 +2251,364 @@
                 btn.disabled = false;
             }
         });
+
+        // ======================== FORMS MANAGEMENT ========================
+        function renderFormsList() {
+            const listEl = document.getElementById('forms-list');
+            listEl.innerHTML = '';
+
+            if (forms.length === 0) {
+                listEl.innerHTML = `
+                    <div class="empty-list">
+                        <i class="fas fa-file-alt"></i>
+                        <h3>لا توجد استمارات مضافة</h3>
+                        <p>أضف رابط استمارة جديد أو اضغط "استعادة الافتراضية".</p>
+                    </div>
+                `;
+                return;
+            }
+
+            forms.forEach((item, index) => {
+                const row = document.createElement('div');
+                row.className = `item-row ${item.featured ? 'featured-row' : ''}`;
+
+                const info = document.createElement('div');
+                info.className = 'item-info';
+
+                const iconBox = document.createElement('div');
+                iconBox.className = 'item-icon-box';
+                const icon = document.createElement('i');
+                icon.className = item.icon || 'fas fa-file-alt';
+                iconBox.appendChild(icon);
+
+                const text = document.createElement('div');
+                text.className = 'item-text';
+                const titleEl = document.createElement('h4');
+                titleEl.textContent = `${index + 1}. ${item.title}`;
+                const subEl = document.createElement('div');
+                subEl.className = 'item-sub';
+                subEl.textContent = item.desc ? `${item.url} — ${item.desc}` : item.url;
+                text.append(titleEl, subEl);
+
+                info.append(iconBox, text);
+
+                const actions = document.createElement('div');
+                actions.className = 'item-row-actions';
+
+                const editBtn = document.createElement('button');
+                editBtn.type = 'button';
+                editBtn.className = 'btn btn-soft btn-sm';
+                editBtn.innerHTML = '<i class="fas fa-pen"></i> تعديل';
+                editBtn.addEventListener('click', () => openEditFormModal(item));
+
+                const upBtn = document.createElement('button');
+                upBtn.type = 'button';
+                upBtn.className = 'btn btn-soft btn-sm';
+                upBtn.disabled = index === 0;
+                upBtn.innerHTML = '<i class="fas fa-arrow-up"></i>';
+                upBtn.addEventListener('click', () => moveOrderedItem(FORMS_PATH, forms, index, -1));
+
+                const downBtn = document.createElement('button');
+                downBtn.type = 'button';
+                downBtn.className = 'btn btn-soft btn-sm';
+                downBtn.disabled = index === forms.length - 1;
+                downBtn.innerHTML = '<i class="fas fa-arrow-down"></i>';
+                downBtn.addEventListener('click', () => moveOrderedItem(FORMS_PATH, forms, index, 1));
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'btn btn-danger btn-sm';
+                delBtn.innerHTML = '<i class="fas fa-trash"></i> حذف';
+                delBtn.addEventListener('click', async () => {
+                    if (!confirm(`هل تريد حذف الاستمارة "${item.title}"؟`)) return;
+                    try {
+                        await rtdb.ref(`${FORMS_PATH}/${item.id}`).remove();
+                        await rtdb.ref(META_PATH).update({ formsInitialized: true });
+                        showToast('تم حذف الاستمارة');
+                    } catch (err) {
+                        showToast('تعذر حذف الاستمارة — تحقق من قواعد Realtime Database', 'error');
+                    }
+                });
+
+                actions.append(editBtn, upBtn, downBtn, delBtn);
+                row.append(info, actions);
+                listEl.appendChild(row);
+            });
+        }
+
+        document.getElementById('add-form-link-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('add-form-submit-btn');
+            btn.disabled = true;
+
+            try {
+                const maxOrder = forms.reduce((max, item) => Math.max(max, typeof item.order === 'number' ? item.order : 0), 0);
+                await rtdb.ref(FORMS_PATH).push().set({
+                    title: document.getElementById('form-title-input').value.trim(),
+                    url: document.getElementById('form-url-input').value.trim(),
+                    desc: document.getElementById('form-desc-input').value.trim(),
+                    icon: document.getElementById('form-icon-select').value,
+                    featured: document.getElementById('form-featured-input').checked,
+                    order: maxOrder + 1,
+                    createdAt: serverTimestamp(),
+                    updatedAt: serverTimestamp()
+                });
+                await rtdb.ref(META_PATH).update({ formsInitialized: true });
+                e.target.reset();
+                showToast('تمت إضافة الاستمارة بنجاح');
+            } catch (err) {
+                console.error(err);
+                showToast('تعذر إضافة الاستمارة — حدّث قواعد Realtime Database (database.rules.json)', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        document.getElementById('restore-forms-btn').addEventListener('click', async () => {
+            if (!confirm('سيتم إعادة الاستمارات الافتراضية دون حذف ما أضفته أو مع استبدال القائمة؟ اضغط موافق للاستبدال بالافتراضية.')) return;
+            try {
+                await rtdb.ref(FORMS_PATH).remove();
+                for (const item of DEFAULT_FORMS) {
+                    await rtdb.ref(FORMS_PATH).push().set({
+                        ...item,
+                        createdAt: serverTimestamp(),
+                        updatedAt: serverTimestamp()
+                    });
+                }
+                await rtdb.ref(META_PATH).update({ formsInitialized: true });
+                showToast('تمت استعادة الاستمارات الافتراضية');
+            } catch (err) {
+                showToast('تعذر استعادة الاستمارات', 'error');
+            }
+        });
+
+        const editFormModal = document.getElementById('edit-form-modal');
+        function openEditFormModal(item) {
+            document.getElementById('edit-form-id').value = item.id;
+            document.getElementById('edit-form-title').value = item.title || '';
+            document.getElementById('edit-form-url').value = item.url || '';
+            document.getElementById('edit-form-desc').value = item.desc || '';
+            document.getElementById('edit-form-icon').value = item.icon || 'fas fa-file-signature';
+            document.getElementById('edit-form-featured').checked = Boolean(item.featured);
+            editFormModal.classList.add('open');
+        }
+        document.getElementById('close-edit-form-modal').addEventListener('click', () => editFormModal.classList.remove('open'));
+        document.getElementById('cancel-edit-form-btn').addEventListener('click', () => editFormModal.classList.remove('open'));
+
+        document.getElementById('edit-form-link-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('edit-form-id').value;
+            try {
+                await rtdb.ref(`${FORMS_PATH}/${id}`).update({
+                    title: document.getElementById('edit-form-title').value.trim(),
+                    url: document.getElementById('edit-form-url').value.trim(),
+                    desc: document.getElementById('edit-form-desc').value.trim(),
+                    icon: document.getElementById('edit-form-icon').value,
+                    featured: document.getElementById('edit-form-featured').checked,
+                    updatedAt: serverTimestamp()
+                });
+                editFormModal.classList.remove('open');
+                showToast('تم تحديث الاستمارة');
+            } catch (err) {
+                showToast('تعذر تحديث الاستمارة', 'error');
+            }
+        });
+
+        // ======================== DEPARTMENTS MANAGEMENT ========================
+        function renderDeptsList() {
+            const listEl = document.getElementById('depts-list');
+            listEl.innerHTML = '';
+
+            if (depts.length === 0) {
+                listEl.innerHTML = `
+                    <div class="empty-list">
+                        <i class="fas fa-sitemap"></i>
+                        <h3>لا توجد شعب مضافة</h3>
+                        <p>أضف شعبة جديدة أو اضغط "استعادة الافتراضية".</p>
+                    </div>
+                `;
+                return;
+            }
+
+            depts.forEach((dept, index) => {
+                const row = document.createElement('div');
+                row.className = `item-row ${dept.featured ? 'featured-row' : ''}`;
+
+                const info = document.createElement('div');
+                info.className = 'item-info';
+
+                const iconBox = document.createElement('div');
+                iconBox.className = 'item-icon-box';
+                const icon = document.createElement('i');
+                icon.className = dept.icon || 'fas fa-sitemap';
+                iconBox.appendChild(icon);
+
+                const text = document.createElement('div');
+                text.className = 'item-text';
+                const titleEl = document.createElement('h4');
+                titleEl.textContent = `${index + 1}. ${dept.name}`;
+                const subEl = document.createElement('div');
+                subEl.className = 'item-sub';
+                const parts = [];
+                if (dept.shortName && dept.shortName !== dept.name) parts.push(`البطاقة: ${dept.shortName}`);
+                if (dept.desc) parts.push(dept.desc);
+                if (dept.url) parts.push(dept.url);
+                subEl.textContent = parts.join(' — ') || 'شعبة تابعة للقسم';
+                text.append(titleEl, subEl);
+
+                info.append(iconBox, text);
+
+                const actions = document.createElement('div');
+                actions.className = 'item-row-actions';
+
+                const editBtn = document.createElement('button');
+                editBtn.type = 'button';
+                editBtn.className = 'btn btn-soft btn-sm';
+                editBtn.innerHTML = '<i class="fas fa-pen"></i> تعديل';
+                editBtn.addEventListener('click', () => openEditDeptModal(dept));
+
+                const upBtn = document.createElement('button');
+                upBtn.type = 'button';
+                upBtn.className = 'btn btn-soft btn-sm';
+                upBtn.disabled = index === 0;
+                upBtn.innerHTML = '<i class="fas fa-arrow-up"></i>';
+                upBtn.addEventListener('click', () => moveOrderedItem(DEPTS_PATH, depts, index, -1));
+
+                const downBtn = document.createElement('button');
+                downBtn.type = 'button';
+                downBtn.className = 'btn btn-soft btn-sm';
+                downBtn.disabled = index === depts.length - 1;
+                downBtn.innerHTML = '<i class="fas fa-arrow-down"></i>';
+                downBtn.addEventListener('click', () => moveOrderedItem(DEPTS_PATH, depts, index, 1));
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'btn btn-danger btn-sm';
+                delBtn.innerHTML = '<i class="fas fa-trash"></i> حذف';
+                delBtn.addEventListener('click', async () => {
+                    if (!confirm(`هل تريد حذف "${dept.name}"؟`)) return;
+                    try {
+                        await rtdb.ref(`${DEPTS_PATH}/${dept.id}`).remove();
+                        await rtdb.ref(META_PATH).update({ deptsInitialized: true });
+                        showToast('تم حذف الشعبة');
+                    } catch (err) {
+                        showToast('تعذر حذف الشعبة — تحقق من قواعد Realtime Database', 'error');
+                    }
+                });
+
+                actions.append(editBtn, upBtn, downBtn, delBtn);
+                row.append(info, actions);
+                listEl.appendChild(row);
+            });
+        }
+
+        document.getElementById('add-dept-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('add-dept-submit-btn');
+            btn.disabled = true;
+
+            try {
+                const name = document.getElementById('dept-name-input').value.trim();
+                const shortName = document.getElementById('dept-short-input').value.trim() || name;
+                const maxOrder = depts.reduce((max, item) => Math.max(max, typeof item.order === 'number' ? item.order : 0), 0);
+
+                await rtdb.ref(DEPTS_PATH).push().set({
+                    name,
+                    shortName,
+                    desc: document.getElementById('dept-desc-input').value.trim(),
+                    url: document.getElementById('dept-url-input').value.trim(),
+                    icon: document.getElementById('dept-icon-select').value,
+                    featured: document.getElementById('dept-featured-input').checked,
+                    order: maxOrder + 1,
+                    createdAt: serverTimestamp(),
+                    updatedAt: serverTimestamp()
+                });
+                await rtdb.ref(META_PATH).update({ deptsInitialized: true });
+                e.target.reset();
+                showToast('تمت إضافة الشعبة بنجاح');
+            } catch (err) {
+                console.error(err);
+                showToast('تعذر إضافة الشعبة — حدّث قواعد Realtime Database (database.rules.json)', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        document.getElementById('restore-depts-btn').addEventListener('click', async () => {
+            if (!confirm('سيتم استعادة الشعب الافتراضية واستبدال القائمة الحالية. هل أنت متأكد؟')) return;
+            try {
+                await rtdb.ref(DEPTS_PATH).remove();
+                for (const item of DEFAULT_DEPTS) {
+                    await rtdb.ref(DEPTS_PATH).push().set({
+                        ...item,
+                        createdAt: serverTimestamp(),
+                        updatedAt: serverTimestamp()
+                    });
+                }
+                await rtdb.ref(META_PATH).update({ deptsInitialized: true });
+                showToast('تمت استعادة الشعب الافتراضية');
+            } catch (err) {
+                showToast('تعذر استعادة الشعب', 'error');
+            }
+        });
+
+        const editDeptModal = document.getElementById('edit-dept-modal');
+        function openEditDeptModal(dept) {
+            document.getElementById('edit-dept-id').value = dept.id;
+            document.getElementById('edit-dept-name').value = dept.name || '';
+            document.getElementById('edit-dept-short').value = dept.shortName || '';
+            document.getElementById('edit-dept-desc').value = dept.desc || '';
+            document.getElementById('edit-dept-url').value = dept.url || '';
+            document.getElementById('edit-dept-icon').value = dept.icon || 'fas fa-sitemap';
+            document.getElementById('edit-dept-featured').checked = Boolean(dept.featured);
+            editDeptModal.classList.add('open');
+        }
+        document.getElementById('close-edit-dept-modal').addEventListener('click', () => editDeptModal.classList.remove('open'));
+        document.getElementById('cancel-edit-dept-btn').addEventListener('click', () => editDeptModal.classList.remove('open'));
+
+        document.getElementById('edit-dept-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('edit-dept-id').value;
+            const name = document.getElementById('edit-dept-name').value.trim();
+            const shortName = document.getElementById('edit-dept-short').value.trim() || name;
+            try {
+                await rtdb.ref(`${DEPTS_PATH}/${id}`).update({
+                    name,
+                    shortName,
+                    desc: document.getElementById('edit-dept-desc').value.trim(),
+                    url: document.getElementById('edit-dept-url').value.trim(),
+                    icon: document.getElementById('edit-dept-icon').value,
+                    featured: document.getElementById('edit-dept-featured').checked,
+                    updatedAt: serverTimestamp()
+                });
+                editDeptModal.classList.remove('open');
+                showToast('تم تحديث الشعبة');
+            } catch (err) {
+                showToast('تعذر تحديث الشعبة', 'error');
+            }
+        });
+
+        async function moveOrderedItem(basePath, list, index, delta) {
+            const targetIndex = index + delta;
+            if (targetIndex < 0 || targetIndex >= list.length) return;
+            const current = list[index];
+            const target = list[targetIndex];
+            const currentOrder = typeof current.order === 'number' ? current.order : index + 1;
+            const targetOrder = typeof target.order === 'number' ? target.order : targetIndex + 1;
+            const finalCurrentOrder = currentOrder === targetOrder ? targetIndex + 1 : targetOrder;
+            const finalTargetOrder = currentOrder === targetOrder ? index + 1 : currentOrder;
+
+            const updates = {};
+            updates[`${basePath}/${current.id}/order`] = finalCurrentOrder;
+            updates[`${basePath}/${target.id}/order`] = finalTargetOrder;
+
+            try {
+                await rtdb.ref().update(updates);
+                showToast('تم تحديث الترتيب');
+            } catch (err) {
+                showToast('تعذر تحديث الترتيب', 'error');
+            }
+        }
     </script>
 </body>
 </html>

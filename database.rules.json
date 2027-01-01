@@ -5,6 +5,16 @@
       ".write": "auth != null",
       ".indexOn": ["order"]
     },
+    "forms": {
+      ".read": true,
+      ".write": "auth != null",
+      ".indexOn": ["order"]
+    },
+    "departments": {
+      ".read": true,
+      ".write": "auth != null",
+      ".indexOn": ["order"]
+    },
     "settings": {
       ".read": true,
       ".write": "auth != null"

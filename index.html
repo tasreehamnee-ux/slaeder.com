@@ -503,11 +503,8 @@
                 this.slidesContainer.innerHTML = `
                     <div class="gallery-empty">
                         <i class="fas fa-images"></i>
-                        <h3>لا توجد صور مضافة حالياً</h3>
-                        <p>يمكنك إضافة وتبديل صور السلايدات بسهولة من لوحة التحكم</p>
-                        <a href="admin.html" class="admin-link-btn" target="_self">
-                            <i class="fas fa-sliders-h"></i> فتح لوحة التحكم
-                        </a>
+                        <h3>لا توجد صور معروضة حالياً</h3>
+                        <p>سيتم إضافة صور الفعاليات والأنشطة قريباً</p>
                     </div>
                 `;
             }
@@ -517,13 +514,202 @@
                     <div class="gallery-empty">
                         <i class="fas fa-exclamation-triangle"></i>
                         <h3>${message}</h3>
-                        <p>تأكد من ضبط قواعد القراءة العامة (Rules) في Firebase Realtime Database</p>
-                        <a href="admin.html" class="admin-link-btn" target="_self">
-                            <i class="fas fa-cog"></i> لوحة التحكم والإعداد
-                        </a>
+                        <p>يرجى المحاولة مرة أخرى لاحقاً</p>
                     </div>
                 `;
             }
+        }
+
+        function initDynamicNavigationAndDepts() {
+            const rtdb = window.rtdb;
+            if (!rtdb) return;
+
+            let formsManaged = false;
+            let deptsManaged = false;
+            let latestForms = null;
+            let latestDepts = null;
+
+            function sanitizeLink(url) {
+                const trimmed = String(url || '').trim();
+                if (!trimmed) return '#about';
+                if (/^(https?:\/\/|\/|#)/i.test(trimmed)) return trimmed;
+                return '#about';
+            }
+
+            function renderForms() {
+                const container = document.getElementById('forms-dropdown-list');
+                if (!container || (!formsManaged && (!latestForms || latestForms.length === 0))) return;
+
+                container.innerHTML = '';
+                if (!latestForms || latestForms.length === 0) {
+                    const emptyMsg = document.createElement('div');
+                    emptyMsg.className = 'dropdown-item';
+                    emptyMsg.style.color = '#6b7280';
+                    emptyMsg.textContent = 'لا توجد استمارات مضافة حالياً';
+                    container.appendChild(emptyMsg);
+                    return;
+                }
+
+                latestForms.forEach((item, index) => {
+                    const a = document.createElement('a');
+                    const href = sanitizeLink(item.url);
+                    a.href = href;
+                    a.className = 'dropdown-item';
+                    a.target = href.startsWith('#') ? '_self' : '_blank';
+                    if (a.target === '_blank') a.rel = 'noopener noreferrer';
+
+                    const icon = document.createElement('i');
+                    icon.className = item.icon || 'fas fa-file-alt';
+                    icon.style.fontSize = '0.9rem';
+                    if (item.featured) icon.style.color = '#e74c3c';
+                    a.appendChild(icon);
+
+                    const titleSpan = document.createElement('span');
+                    if (item.featured) {
+                        const strong = document.createElement('strong');
+                        strong.textContent = item.title || 'استمارة';
+                        titleSpan.appendChild(strong);
+                    } else {
+                        titleSpan.textContent = item.title || 'استمارة';
+                    }
+                    a.appendChild(titleSpan);
+
+                    if (item.desc) {
+                        const descSpan = document.createElement('span');
+                        descSpan.className = 'link-desc';
+                        descSpan.style.marginRight = 'auto';
+                        descSpan.style.marginLeft = '0';
+                        descSpan.style.fontSize = '0.75rem';
+                        descSpan.style.color = '#999';
+                        descSpan.textContent = item.desc;
+                        a.appendChild(descSpan);
+                    }
+
+                    container.appendChild(a);
+
+                    if (item.featured && index < latestForms.length - 1) {
+                        const divider = document.createElement('div');
+                        divider.className = 'dropdown-divider';
+                        container.appendChild(divider);
+                    }
+                });
+            }
+
+            function renderDepartments() {
+                const dropdown = document.getElementById('depts-dropdown-list');
+                const compactRow = document.getElementById('depts-compact-row');
+                if ((!deptsManaged && (!latestDepts || latestDepts.length === 0))) return;
+
+                if (dropdown) {
+                    dropdown.innerHTML = '';
+                    if (!latestDepts || latestDepts.length === 0) {
+                        const emptyMsg = document.createElement('div');
+                        emptyMsg.className = 'dropdown-item';
+                        emptyMsg.style.color = '#6b7280';
+                        emptyMsg.textContent = 'لا توجد شعب مضافة حالياً';
+                        dropdown.appendChild(emptyMsg);
+                    } else {
+                        latestDepts.forEach((dept, index) => {
+                            const a = document.createElement('a');
+                            const href = dept.url ? sanitizeLink(dept.url) : '#about';
+                            a.href = href;
+                            a.className = 'dropdown-item';
+                            a.target = href.startsWith('#') ? '_self' : '_blank';
+                            if (a.target === '_blank') a.rel = 'noopener noreferrer';
+
+                            const icon = document.createElement('i');
+                            icon.className = dept.icon || 'fas fa-sitemap';
+                            icon.style.fontSize = '0.9rem';
+                            if (dept.featured) icon.style.color = '#e74c3c';
+                            a.appendChild(icon);
+
+                            const nameSpan = document.createElement('span');
+                            nameSpan.textContent = dept.name || 'شعبة';
+                            a.appendChild(nameSpan);
+
+                            if (dept.desc) {
+                                const descSpan = document.createElement('span');
+                                descSpan.className = 'link-desc';
+                                descSpan.textContent = dept.desc;
+                                a.appendChild(descSpan);
+                            }
+
+                            dropdown.appendChild(a);
+
+                            if (dept.featured && index < latestDepts.length - 1) {
+                                const divider = document.createElement('div');
+                                divider.className = 'dropdown-divider';
+                                dropdown.appendChild(divider);
+                            }
+                        });
+                    }
+                }
+
+                if (compactRow) {
+                    compactRow.innerHTML = '';
+                    if (latestDepts && latestDepts.length > 0) {
+                        latestDepts.forEach((dept) => {
+                            const hasUrl = Boolean(dept.url && String(dept.url).trim());
+                            const card = document.createElement(hasUrl ? 'a' : 'div');
+                            card.className = `dept-card compact-card ${dept.featured ? 'follow-up-compact' : ''}`;
+                            if (hasUrl) {
+                                const href = sanitizeLink(dept.url);
+                                card.href = href;
+                                card.target = href.startsWith('#') ? '_self' : '_blank';
+                                if (card.target === '_blank') card.rel = 'noopener noreferrer';
+                                card.style.textDecoration = 'none';
+                                card.style.color = 'inherit';
+                            }
+
+                            const iconWrap = document.createElement('div');
+                            iconWrap.className = `dept-icon compact-icon ${dept.featured ? 'follow-up-icon' : ''}`;
+                            const iconEl = document.createElement('i');
+                            iconEl.className = dept.icon || 'fas fa-sitemap';
+                            iconWrap.appendChild(iconEl);
+
+                            const titleEl = document.createElement('h3');
+                            titleEl.className = 'compact-title';
+                            titleEl.textContent = dept.shortName || dept.name || 'شعبة';
+
+                            const lineEl = document.createElement('div');
+                            lineEl.className = `dept-line compact-line ${dept.featured ? 'follow-up-line' : ''}`;
+
+                            card.append(iconWrap, titleEl, lineEl);
+                            compactRow.appendChild(card);
+                        });
+                    }
+                }
+            }
+
+            rtdb.ref(window.META_PATH).on('value', (snap) => {
+                const val = snap.val() || {};
+                formsManaged = Boolean(val.formsInitialized);
+                deptsManaged = Boolean(val.deptsInitialized);
+                renderForms();
+                renderDepartments();
+            }, () => {});
+
+            rtdb.ref(window.FORMS_PATH).orderByChild('order').on('value', (snap) => {
+                const items = [];
+                snap.forEach((child) => {
+                    const d = child.val();
+                    if (d && d.title && d.url) items.push({ id: child.key, ...d });
+                });
+                items.sort((a, b) => (a.order || 0) - (b.order || 0));
+                latestForms = items;
+                renderForms();
+            }, () => {});
+
+            rtdb.ref(window.DEPTS_PATH).orderByChild('order').on('value', (snap) => {
+                const items = [];
+                snap.forEach((child) => {
+                    const d = child.val();
+                    if (d && d.name) items.push({ id: child.key, ...d });
+                });
+                items.sort((a, b) => (a.order || 0) - (b.order || 0));
+                latestDepts = items;
+                renderDepartments();
+            }, () => {});
         }
 
         document.addEventListener('DOMContentLoaded', () => {
@@ -532,6 +718,7 @@
                 interval: 5000,
                 animationSpeed: 800
             });
+            initDynamicNavigationAndDepts();
         });
     </script>
 
@@ -1162,8 +1349,8 @@
         .dept-card.big-followup:hover { transform: scale(1.03) translateY(-6px); }
         .dept-card.big-followup .dept-line { background: linear-gradient(90deg, #e74c3c, #c0392b); }
 
-        .compact-row { display: flex; justify-content: center; gap: 10px; flex-wrap: nowrap; width: 100%; max-width: 1000px; margin: 0 auto; }
-        .compact-card { padding: 16px 10px 14px !important; min-width: 0; flex: 1; max-width: 180px; min-height: auto; }
+        .compact-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; width: 100%; max-width: 1000px; margin: 0 auto; }
+        .compact-card { padding: 16px 10px 14px !important; min-width: 130px; flex: 1 1 140px; max-width: 180px; min-height: auto; }
         .compact-card p { display: none; }
         .compact-icon { width: 32px !important; height: 32px !important; font-size: 0.85rem !important; border-radius: 8px !important; margin: 0 auto 8px auto !important; }
         .compact-title { font-size: 0.75rem !important; margin-bottom: 6px !important; white-space: nowrap; font-weight: 600; }
@@ -1222,36 +1409,37 @@
                     </a>
                     <div class="dropdown">
                         <div class="dropdown-header">روابط التصاريح</div>
+                        <div id="forms-dropdown-list">
+                            <!-- ✅ استمارة التصريح الأمني - الجديدة -->
+                            <a href="https://tasreehamnee-ux.github.io/tasreeh.com/" class="dropdown-item" target="_blank">
+                                <i class="fas fa-file-signature" style="font-size:0.9rem; color:#e74c3c;"></i>
+                                <span><strong>استمارة التصريح الأمني</strong></span>
+                                <span class="link-desc" style="margin-right:auto; margin-left:0; font-size:0.75rem; color:#999;">تحميل الاستمارة</span>
+                            </a>
 
-                        <!-- ✅ استمارة التصريح الأمني - الجديدة -->
-                        <a href="https://tasreehamnee-ux.github.io/tasreeh.com/" class="dropdown-item" target="_blank">
-                            <i class="fas fa-file-signature" style="font-size:0.9rem; color:#e74c3c;"></i>
-                            <span><strong>استمارة التصريح الأمني</strong></span>
-                            <span class="link-desc" style="margin-right:auto; margin-left:0; font-size:0.75rem; color:#999;">تحميل الاستمارة</span>
-                        </a>
+                            <div class="dropdown-divider"></div>
 
-                        <div class="dropdown-divider"></div>
-
-                        <a href="https://tasreehamnee-ux.github.io/estmaraa.in/" class="dropdown-item" target="_blank">
-                            <i class="fas fa-building" style="font-size:0.9rem;"></i>
-                            <span>تصريح إقامة أنشطة داخل المنشآت</span>
-                        </a>
-                        <a href="https://tasreehamnee-ux.github.io/etehad.com/" class="dropdown-item" target="_blank">
-                            <i class="fas fa-door-open" style="font-size:0.9rem;"></i>
-                            <span>تصريح دخول الاتحادات</span>
-                        </a>
-                        <a href="https://tasreehamnee-ux.github.io/estmaraa.com/" class="dropdown-item" target="_blank">
-                            <i class="fas fa-car" style="font-size:0.9rem;"></i>
-                            <span>منح تخويل عجلات</span>
-                        </a>
-                        <a href="https://tasreehamnee-ux.github.io/estee.in/" class="dropdown-item" target="_blank">
-                            <i class="fas fa-id-badge" style="font-size:0.9rem;"></i>
-                            <span>منح استمارة هوية</span>
-                        </a>
-                        <a href="https://tasreehamnee-ux.github.io/estimara.id/" class="dropdown-item" target="_blank">
-                            <i class="fas fa-dolly" style="font-size:0.9rem;"></i>
-                            <span>إخراج وإدخال مواد</span>
-                        </a>
+                            <a href="https://tasreehamnee-ux.github.io/estmaraa.in/" class="dropdown-item" target="_blank">
+                                <i class="fas fa-building" style="font-size:0.9rem;"></i>
+                                <span>تصريح إقامة أنشطة داخل المنشآت</span>
+                            </a>
+                            <a href="https://tasreehamnee-ux.github.io/etehad.com/" class="dropdown-item" target="_blank">
+                                <i class="fas fa-door-open" style="font-size:0.9rem;"></i>
+                                <span>تصريح دخول الاتحادات</span>
+                            </a>
+                            <a href="https://tasreehamnee-ux.github.io/estmaraa.com/" class="dropdown-item" target="_blank">
+                                <i class="fas fa-car" style="font-size:0.9rem;"></i>
+                                <span>منح تخويل عجلات</span>
+                            </a>
+                            <a href="https://tasreehamnee-ux.github.io/estee.in/" class="dropdown-item" target="_blank">
+                                <i class="fas fa-id-badge" style="font-size:0.9rem;"></i>
+                                <span>منح استمارة هوية</span>
+                            </a>
+                            <a href="https://tasreehamnee-ux.github.io/estimara.id/" class="dropdown-item" target="_blank">
+                                <i class="fas fa-dolly" style="font-size:0.9rem;"></i>
+                                <span>إخراج وإدخال مواد</span>
+                            </a>
+                        </div>
                     </div>
                 </li>
                 <li class="nav-item">
@@ -1261,37 +1449,39 @@
                     </a>
                     <div class="dropdown">
                         <div class="dropdown-header">الشعب التابعة للقسم</div>
-                        <a href="#about" class="dropdown-item">
-                            <i class="fas fa-eye" style="font-size:0.9rem; color:#e74c3c;"></i>
-                            <span>شعبة المتابعة</span>
-                            <span class="link-desc">متابعة وتقييم الطلبات</span>
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a href="#about" class="dropdown-item">
-                            <i class="fas fa-id-card" style="font-size:0.9rem;"></i>
-                            <span>شعبة الهويات</span>
-                            <span class="link-desc">إصدار الهويات الأمنية</span>
-                        </a>
-                        <a href="#about" class="dropdown-item">
-                            <i class="fas fa-building" style="font-size:0.9rem;"></i>
-                            <span>شعبة الإدارية</span>
-                            <span class="link-desc">الشؤون الإدارية</span>
-                        </a>
-                        <a href="#about" class="dropdown-item">
-                            <i class="fas fa-shield-alt" style="font-size:0.9rem;"></i>
-                            <span>شعبة الأمن والسلامة</span>
-                            <span class="link-desc">تأمين الفعاليات</span>
-                        </a>
-                        <a href="#about" class="dropdown-item">
-                            <i class="fas fa-file-signature" style="font-size:0.9rem;"></i>
-                            <span>شعبة التصاريح الأمنية</span>
-                            <span class="link-desc">معالجة طلبات التصاريح</span>
-                        </a>
-                        <a href="#about" class="dropdown-item">
-                            <i class="fas fa-laptop-code" style="font-size:0.9rem;"></i>
-                            <span>شعبة التحول الرقمي</span>
-                            <span class="link-desc">الأنظمة الرقمية</span>
-                        </a>
+                        <div id="depts-dropdown-list">
+                            <a href="#about" class="dropdown-item">
+                                <i class="fas fa-eye" style="font-size:0.9rem; color:#e74c3c;"></i>
+                                <span>شعبة المتابعة</span>
+                                <span class="link-desc">متابعة وتقييم الطلبات</span>
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#about" class="dropdown-item">
+                                <i class="fas fa-id-card" style="font-size:0.9rem;"></i>
+                                <span>شعبة الهويات</span>
+                                <span class="link-desc">إصدار الهويات الأمنية</span>
+                            </a>
+                            <a href="#about" class="dropdown-item">
+                                <i class="fas fa-building" style="font-size:0.9rem;"></i>
+                                <span>شعبة الإدارية</span>
+                                <span class="link-desc">الشؤون الإدارية</span>
+                            </a>
+                            <a href="#about" class="dropdown-item">
+                                <i class="fas fa-shield-alt" style="font-size:0.9rem;"></i>
+                                <span>شعبة الأمن والسلامة</span>
+                                <span class="link-desc">تأمين الفعاليات</span>
+                            </a>
+                            <a href="#about" class="dropdown-item">
+                                <i class="fas fa-file-signature" style="font-size:0.9rem;"></i>
+                                <span>شعبة التصاريح الأمنية</span>
+                                <span class="link-desc">معالجة طلبات التصاريح</span>
+                            </a>
+                            <a href="#about" class="dropdown-item">
+                                <i class="fas fa-laptop-code" style="font-size:0.9rem;"></i>
+                                <span>شعبة التحول الرقمي</span>
+                                <span class="link-desc">الأنظمة الرقمية</span>
+                            </a>
+                        </div>
                     </div>
                 </li>
                 <li class="nav-item">
@@ -1334,7 +1524,7 @@
             <p class="section-desc">يتكون قسم التصاريح الأمنية من عدة شعب متخصصة</p>
         </div>
         <div class="depts-wrapper">
-            <div class="depts-row compact-row">
+            <div class="depts-row compact-row" id="depts-compact-row">
                 <a href="https://tasreehamnee-ux.github.io/almt.com/" class="dept-card compact-card follow-up-compact" target="_blank" style="text-decoration: none; color: inherit;">
                     <div class="dept-icon compact-icon follow-up-icon">
                         <i class="fas fa-eye"></i>
@@ -1436,11 +1626,6 @@
             <p>جميع الحقوق محفوظة</p>
             <div class="footer-bottom">
                 <p>تم تطويره بواسطة فريق التطوير</p>
-                <p style="margin-top: 8px;">
-                    <a href="admin.html" target="_self" style="color: #e8c96a; text-decoration: none; font-weight: 600;">
-                        <i class="fas fa-sliders-h"></i> لوحة تحكم السلايدر
-                    </a>
-                </p>
             </div>
         </div>
     </footer>
