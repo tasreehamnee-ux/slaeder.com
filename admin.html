@@ -916,6 +916,10 @@
                 <span>الشعب</span>
                 <span class="tab-count" id="tab-depts-count">0</span>
             </button>
+            <button type="button" class="main-tab-btn" data-panel="panel-contact">
+                <i class="fas fa-address-book"></i>
+                <span>بيانات التواصل</span>
+            </button>
         </div>
 
         <div id="panel-slides">
@@ -1165,6 +1169,36 @@
                 </section>
             </div>
         </div>
+
+        <!-- Contact Management Panel -->
+        <div id="panel-contact" style="display:none;">
+            <section class="card" style="max-width:650px;">
+                <div class="card-title">
+                    <span><i class="fas fa-address-book"></i> تعديل بيانات التواصل في الموقع</span>
+                </div>
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    <span>رقم الهاتف اختياري: إذا تركت خانة رقم الهاتف فارغة فلن يظهر رقم الهاتف للزوار في الموقع.</span>
+                </div>
+                <form id="contact-form">
+                    <div class="form-group">
+                        <label class="form-label" for="contact-email-input">البريد الإلكتروني</label>
+                        <input type="email" id="contact-email-input" class="form-control" placeholder="follow-up.mio@moys.gov.iq" value="follow-up.mio@moys.gov.iq">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="contact-phone-input">رقم الهاتف (اختياري)</label>
+                        <input type="tel" id="contact-phone-input" class="form-control" dir="ltr" placeholder="+964 770 000 0000 (اتركه فارغاً لإخفائه)">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="contact-address-input">العنوان (اختياري)</label>
+                        <input type="text" id="contact-address-input" class="form-control" placeholder="بغداد - العراق" value="بغداد - العراق">
+                    </div>
+                    <button type="submit" id="contact-save-btn" class="btn btn-gold" style="width:100%;">
+                        <i class="fas fa-save"></i> حفظ بيانات التواصل
+                    </button>
+                </form>
+            </section>
+        </div>
     </main>
 
     <!-- Replace Image Modal -->
@@ -1376,6 +1410,7 @@
         const FORMS_PATH = window.FORMS_PATH;
         const DEPTS_PATH = window.DEPTS_PATH;
         const SETTINGS_PATH = window.SETTINGS_PATH;
+        const CONTACT_PATH = window.CONTACT_PATH;
         const META_PATH = window.META_PATH;
         const serverTimestamp = () => firebase.database.ServerValue.TIMESTAMP;
 
@@ -1642,7 +1677,7 @@
                 document.querySelectorAll('#dashboard-tabs .main-tab-btn').forEach((b) => b.classList.remove('active'));
                 btn.classList.add('active');
                 const target = btn.dataset.panel;
-                ['panel-slides', 'panel-forms', 'panel-depts'].forEach((id) => {
+                ['panel-slides', 'panel-forms', 'panel-depts', 'panel-contact'].forEach((id) => {
                     document.getElementById(id).style.display = id === target ? 'block' : 'none';
                 });
             });
@@ -1716,6 +1751,19 @@
                 }
             } catch (err) {
                 console.warn('Settings load skipped:', err);
+            }
+
+            // Load Contact Info
+            try {
+                const contactSnap = await rtdb.ref(CONTACT_PATH).get();
+                if (contactSnap.exists()) {
+                    const c = contactSnap.val() || {};
+                    document.getElementById('contact-email-input').value = c.email !== undefined ? c.email : 'follow-up.mio@moys.gov.iq';
+                    document.getElementById('contact-phone-input').value = c.phone || '';
+                    document.getElementById('contact-address-input').value = c.address !== undefined ? c.address : 'بغداد - العراق';
+                }
+            } catch (err) {
+                console.warn('Contact load skipped:', err);
             }
 
             await seedDefaultsIfNeeded();
@@ -2609,6 +2657,33 @@
                 showToast('تعذر تحديث الترتيب', 'error');
             }
         }
+
+        // Save Contact Settings
+        document.getElementById('contact-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('contact-save-btn');
+            btn.disabled = true;
+
+            try {
+                const email = document.getElementById('contact-email-input').value.trim();
+                const phone = document.getElementById('contact-phone-input').value.trim();
+                const address = document.getElementById('contact-address-input').value.trim();
+
+                await rtdb.ref(CONTACT_PATH).update({
+                    email,
+                    phone,
+                    address,
+                    updatedAt: serverTimestamp()
+                });
+
+                showToast('تم حفظ بيانات التواصل بنجاح');
+            } catch (err) {
+                console.error(err);
+                showToast('تعذر حفظ بيانات التواصل', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        });
     </script>
 </body>
 </html>

@@ -709,6 +709,49 @@
                 latestDepts = items;
                 renderDepartments();
             }, () => {});
+
+            rtdb.ref(window.CONTACT_PATH).on('value', (snap) => {
+                if (!snap.exists()) return;
+                const c = snap.val() || {};
+
+                const emailItem = document.getElementById('contact-email-item');
+                const emailLink = document.getElementById('contact-email-link');
+                if (emailItem && emailLink) {
+                    const email = String(c.email || '').trim();
+                    if (email) {
+                        emailLink.textContent = email;
+                        emailLink.href = `mailto:${email}`;
+                        emailItem.style.display = 'flex';
+                    } else {
+                        emailItem.style.display = 'none';
+                    }
+                }
+
+                const phoneItem = document.getElementById('contact-phone-item');
+                const phoneLink = document.getElementById('contact-phone-link');
+                if (phoneItem && phoneLink) {
+                    const phone = String(c.phone || '').trim();
+                    if (phone) {
+                        phoneLink.textContent = phone;
+                        phoneLink.href = `tel:${phone.replace(/[^\d+]/g, '')}`;
+                        phoneItem.style.display = 'flex';
+                    } else {
+                        phoneItem.style.display = 'none';
+                    }
+                }
+
+                const addressItem = document.getElementById('contact-address-item');
+                const addressVal = document.getElementById('contact-address-value');
+                if (addressItem && addressVal) {
+                    const address = String(c.address || '').trim();
+                    if (address) {
+                        addressVal.textContent = address;
+                        addressItem.style.display = 'flex';
+                    } else {
+                        addressItem.style.display = 'none';
+                    }
+                }
+            }, () => {});
         }
 
         document.addEventListener('DOMContentLoaded', () => {
@@ -1596,22 +1639,31 @@
                 <p>فريقنا المتخصص جاهز للإجابة على جميع استفساراتك وتقديم الدعم اللازم في أي وقت</p>
             </div>
             <div class="contact-links">
-                <div class="contact-item">
+                <div class="contact-item" id="contact-email-item">
                     <div class="contact-item-icon">
                         <i class="fas fa-envelope"></i>
                     </div>
                     <div class="contact-item-info">
                         <div class="label">البريد الإلكتروني</div>
-                        <div class="value"><a href="mailto:follow-up.mio@moys.gov.iq">follow-up.mio@moys.gov.iq</a></div>
+                        <div class="value"><a id="contact-email-link" href="mailto:follow-up.mio@moys.gov.iq">follow-up.mio@moys.gov.iq</a></div>
                     </div>
                 </div>
-                <div class="contact-item">
+                <div class="contact-item" id="contact-phone-item" style="display:none;">
+                    <div class="contact-item-icon">
+                        <i class="fas fa-phone-alt"></i>
+                    </div>
+                    <div class="contact-item-info">
+                        <div class="label">رقم الهاتف</div>
+                        <div class="value"><a id="contact-phone-link" href="tel:" dir="ltr"></a></div>
+                    </div>
+                </div>
+                <div class="contact-item" id="contact-address-item">
                     <div class="contact-item-icon">
                         <i class="fas fa-map-marker-alt"></i>
                     </div>
                     <div class="contact-item-info">
                         <div class="label">العنوان</div>
-                        <div class="value">بغداد - العراق</div>
+                        <div class="value" id="contact-address-value">بغداد - العراق</div>
                     </div>
                 </div>
             </div>
