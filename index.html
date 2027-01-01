@@ -378,13 +378,16 @@
                     this.counterEl = null;
                 }
 
+                const sliderSection = document.getElementById('slider');
                 if (this.images.length === 0) {
                     this.prevBtn.style.display = 'none';
                     this.nextBtn.style.display = 'none';
                     this.dotsContainer.style.display = 'none';
+                    if (sliderSection) sliderSection.style.display = 'none';
                     this.showEmptyState();
                     return;
                 }
+                if (sliderSection) sliderSection.style.display = '';
 
                 const counterDiv = document.createElement('div');
                 counterDiv.className = 'image-counter';
@@ -510,13 +513,9 @@
             }
 
             showErrorState(message) {
-                this.slidesContainer.innerHTML = `
-                    <div class="gallery-empty">
-                        <i class="fas fa-exclamation-triangle"></i>
-                        <h3>${message}</h3>
-                        <p>يرجى المحاولة مرة أخرى لاحقاً</p>
-                    </div>
-                `;
+                const sliderSection = document.getElementById('slider');
+                if (sliderSection) sliderSection.style.display = 'none';
+                this.slidesContainer.innerHTML = '';
             }
         }
 
