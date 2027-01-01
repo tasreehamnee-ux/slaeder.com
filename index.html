@@ -7,39 +7,36 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-    <!-- GitHub Gallery Slider -->
+    <!-- Firebase Compat SDK & Shared Config -->
+    <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-database-compat.js"></script>
+    <script src="firebase-config.js"></script>
+
+    <!-- Firebase Gallery Slider -->
     <script>
-        class GitHubGallerySlider {
+        class FirebaseGallerySlider {
             constructor(containerId, options = {}) {
                 this.container = document.getElementById(containerId);
-                this.githubUser = options.githubUser || 'tasreehamnee-ux';
-                this.githubRepo = options.githubRepo || 'gallery-images';
-                this.githubBranch = options.githubBranch || 'mainhttps';
                 this.autoPlay = options.autoPlay !== false;
                 this.interval = options.interval || 5000;
                 this.animationSpeed = options.animationSpeed || 800;
                 this.currentIndex = 0;
                 this.images = [];
-                this.loadedImages = 0;
+                this.slides = [];
+                this.dots = [];
                 this.progressTimer = null;
+                this.unsubscribeSlides = null;
+                this.unsubscribeSettings = null;
                 this.init();
             }
 
-            async init() {
+            init() {
+                if (!this.container) return;
                 this.createStyles();
                 this.createHTML();
                 this.showLoading();
-                await this.fetchImagesFromGitHub();
-
-                if (this.images.length > 0) {
-                    this.setupSlider();
-                    await this.preloadImages();
-                    if (this.autoPlay) this.startAutoPlay();
-                } else {
-                    this.showEmptyState();
-                }
-
-                setInterval(() => this.refreshImages(), 60000);
+                this.listenToSettings();
+                this.listenToSlides();
             }
 
             createStyles() {
@@ -70,54 +67,103 @@
                         height: 100%;
                         opacity: 0;
                         transition: opacity ${this.animationSpeed}ms ease-in-out;
-                        object-fit: cover;
                         background: linear-gradient(135deg, #1e3a5f 0%, #0d7377 100%);
+                        pointer-events: none;
+                    }
+
+                    .gallery-slider .slide img {
+                        width: 100%;
+                        height: 100%;
+                        object-fit: cover;
+                        display: block;
                     }
 
                     .gallery-slider .slide.active {
                         opacity: 1;
                         z-index: 2;
+                        pointer-events: auto;
                     }
 
                     .gallery-slider .slide.loaded {
                         background: none;
                     }
 
-                    .gallery-slider .slide-error {
-                        display: flex;
-                        flex-direction: column;
-                        align-items: center;
-                        justify-content: center;
-                        height: 100%;
-                        color: #d4a843;
-                        font-family: 'Cairo', sans-serif;
-                        gap: 10px;
-                        text-align: center;
-                        padding: 20px;
+                    .gallery-slider .slide-caption {
+                        position: absolute;
+                        bottom: 72px;
+                        left: 20px;
+                        right: 20px;
+                        z-index: 5;
+                        background: rgba(15, 29, 48, 0.65);
+                        backdrop-filter: blur(8px);
+                        border: 1px solid rgba(212, 168, 67, 0.28);
+                        color: #fff;
+                        padding: 10px 16px;
+                        border-radius: 12px;
+                        text-align: right;
                     }
 
-                    .gallery-slider .slide-error i {
-                        font-size: 2rem;
-                        opacity: 0.5;
+                    .gallery-slider .slide-caption h4 {
+                        font-size: 0.95rem;
+                        font-weight: 700;
+                        color: #e8c96a;
+                        margin-bottom: 2px;
                     }
+
+                    .gallery-slider .slide-caption p {
+                        font-size: 0.82rem;
+                        color: rgba(255,255,255,0.9);
+                        margin: 0;
+                    }
+
+                    .gallery-slider .slider-nav {
+                        position: absolute;
+                        top: 50%;
+                        transform: translateY(-50%);
+                        z-index: 15;
+                        width: 40px;
+                        height: 40px;
+                        border-radius: 50%;
+                        border: 1px solid rgba(212, 168, 67, 0.4);
+                        background: rgba(15, 29, 48, 0.55);
+                        backdrop-filter: blur(8px);
+                        color: #e8c96a;
+                        cursor: pointer;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        transition: all 0.25s ease;
+                    }
+
+                    .gallery-slider .slider-nav:hover {
+                        background: #d4a843;
+                        color: #1e3a5f;
+                        transform: translateY(-50%) scale(1.08);
+                    }
+
+                    .gallery-slider .slider-nav.prev { right: 14px; }
+                    .gallery-slider .slider-nav.next { left: 14px; }
 
                     .gallery-slider .dots {
                         position: absolute;
-                        bottom: 30px;
+                        bottom: 20px;
                         left: 50%;
                         transform: translateX(-50%);
                         display: flex;
-                        gap: 12px;
+                        gap: 10px;
                         z-index: 10;
-                        padding: 10px 20px;
-                        background: rgba(0,0,0,0.3);
+                        padding: 8px 16px;
+                        background: rgba(0,0,0,0.35);
                         border-radius: 30px;
                         backdrop-filter: blur(10px);
+                        max-width: 85%;
+                        overflow-x: auto;
                     }
 
                     .gallery-slider .dot {
-                        width: 14px;
-                        height: 14px;
+                        width: 12px;
+                        height: 12px;
+                        flex-shrink: 0;
                         border-radius: 50%;
                         background: rgba(255,255,255,0.4);
                         cursor: pointer;
@@ -128,13 +174,13 @@
                     .gallery-slider .dot.active {
                         background: #d4a843;
                         border-color: #d4a843;
-                        transform: scale(1.3);
+                        transform: scale(1.25);
                         box-shadow: 0 0 15px rgba(212,168,67,0.5);
                     }
 
                     .gallery-slider .dot:hover {
                         background: rgba(212,168,67,0.7);
-                        transform: scale(1.2);
+                        transform: scale(1.15);
                     }
 
                     .gallery-slider .progress-bar {
@@ -148,26 +194,7 @@
                         box-shadow: 0 0 10px rgba(212,168,67,0.3);
                     }
 
-                    .gallery-loading {
-                        display: flex;
-                        flex-direction: column;
-                        align-items: center;
-                        justify-content: center;
-                        height: 100%;
-                        color: #d4a843;
-                        font-family: 'Cairo', sans-serif;
-                        gap: 15px;
-                    }
-
-                    .gallery-loading i {
-                        font-size: 3rem;
-                        animation: spin 1s linear infinite;
-                    }
-
-                    @keyframes spin {
-                        to { transform: rotate(360deg); }
-                    }
-
+                    .gallery-loading,
                     .gallery-empty {
                         display: flex;
                         flex-direction: column;
@@ -178,27 +205,35 @@
                         font-family: 'Cairo', sans-serif;
                         gap: 15px;
                         text-align: center;
-                        padding: 40px;
+                        padding: 30px;
+                    }
+
+                    .gallery-loading i {
+                        font-size: 3rem;
+                        animation: spin 1s linear infinite;
                     }
 
                     .gallery-empty i {
                         font-size: 3rem;
-                        opacity: 0.5;
+                        opacity: 0.7;
                     }
 
-                    .gallery-empty .github-link {
-                        margin-top: 10px;
+                    .gallery-empty .admin-link-btn {
+                        margin-top: 8px;
                         padding: 10px 24px;
                         background: linear-gradient(135deg, #d4a843 0%, #e8c96a 100%);
                         color: #1e3a5f;
                         text-decoration: none;
                         border-radius: 10px;
-                        font-weight: 600;
+                        font-weight: 700;
                         font-size: 0.9rem;
                         transition: all 0.3s ease;
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 8px;
                     }
 
-                    .gallery-empty .github-link:hover {
+                    .gallery-empty .admin-link-btn:hover {
                         transform: translateY(-2px);
                         box-shadow: 0 8px 25px rgba(212, 168, 67, 0.4);
                     }
@@ -208,11 +243,11 @@
                         top: 20px;
                         right: 20px;
                         z-index: 20;
-                        background: rgba(0,0,0,0.4);
+                        background: rgba(0,0,0,0.45);
                         backdrop-filter: blur(10px);
                         border: 1px solid rgba(212,168,67,0.3);
                         color: #d4a843;
-                        padding: 8px 16px;
+                        padding: 6px 14px;
                         border-radius: 10px;
                         font-size: 0.85rem;
                         font-weight: 600;
@@ -220,16 +255,20 @@
 
                     @media (max-width: 768px) {
                         .gallery-slider {
-                            height: 400px;
-                            max-width: 400px;
+                            height: 360px;
+                            max-width: 100%;
                         }
                         .gallery-slider .dots {
-                            bottom: 15px;
+                            bottom: 14px;
                             gap: 8px;
                         }
                         .gallery-slider .dot {
                             width: 10px;
                             height: 10px;
+                        }
+                        .gallery-slider .slider-nav {
+                            width: 34px;
+                            height: 34px;
                         }
                     }
                 `;
@@ -246,89 +285,154 @@
                 this.container.innerHTML = `
                     <div class="gallery-slider">
                         <div class="slides-container"></div>
-                        <div class="dots"></div>
+                        <button type="button" class="slider-nav prev" aria-label="السابق" style="display:none;">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                        <button type="button" class="slider-nav next" aria-label="التالي" style="display:none;">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <div class="dots" style="display:none;"></div>
                         <div class="progress-bar" style="width: 0%"></div>
                     </div>
                 `;
+                this.sliderEl = this.container.querySelector('.gallery-slider');
                 this.slidesContainer = this.container.querySelector('.slides-container');
                 this.dotsContainer = this.container.querySelector('.dots');
                 this.progressBar = this.container.querySelector('.progress-bar');
+                this.prevBtn = this.container.querySelector('.slider-nav.prev');
+                this.nextBtn = this.container.querySelector('.slider-nav.next');
+
+                this.prevBtn.addEventListener('click', () => this.prevSlide());
+                this.nextBtn.addEventListener('click', () => this.nextSlide());
             }
 
             showLoading() {
                 this.slidesContainer.innerHTML = `
                     <div class="gallery-loading">
                         <i class="fas fa-spinner"></i>
-                        <span>جاري تحميل الصور من GitHub...</span>
+                        <span>جاري تحميل الصور من Firebase...</span>
                     </div>
                 `;
             }
 
-            async fetchImagesFromGitHub() {
-                try {
-                    const apiUrl = `https://api.github.com/repos/${this.githubUser}/${this.githubRepo}/contents/`;
-                    const response = await fetch(apiUrl, {
-                        headers: { 'Accept': 'application/vnd.github.v3+json' }
-                    });
-                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                    const files = await response.json();
-                    const imageExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.svg'];
-                    this.images = files
-                        .filter(file => imageExtensions.includes(file.name.toLowerCase().slice(file.name.lastIndexOf('.'))))
-                        .map(file => ({
-                            url: `https://raw.githubusercontent.com/${this.githubUser}/${this.githubRepo}/${this.githubBranch}/${file.name}`,
-                            name: file.name
-                        }))
-                        .sort((a, b) => a.name.localeCompare(b.name));
-                } catch (error) {
-                    this.images = [];
-                }
-            }
-
-            async preloadImages() {
-                await Promise.all(this.images.map((img, index) => new Promise((resolve) => {
-                    const imageObj = new Image();
-                    imageObj.onload = () => {
-                        this.loadedImages++;
-                        this.slides[index]?.classList.add('loaded');
-                        resolve(true);
-                    };
-                    imageObj.onerror = () => resolve(false);
-                    imageObj.src = img.url;
-                })));
-            }
-
-            async refreshImages() {
-                const oldCount = this.images.length;
-                await this.fetchImagesFromGitHub();
-                if (this.images.length !== oldCount) {
-                    this.stopAutoPlay();
-                    this.slidesContainer.innerHTML = '';
-                    this.dotsContainer.innerHTML = '';
-                    if (this.images.length > 0) {
-                        this.setupSlider();
-                        await this.preloadImages();
-                        this.startAutoPlay();
+            listenToSettings() {
+                const settingsRef = window.rtdb.ref(window.SETTINGS_PATH);
+                settingsRef.on('value', (snapshot) => {
+                    if (!snapshot.exists()) return;
+                    const data = snapshot.val() || {};
+                    if (typeof data.autoPlay === 'boolean') this.autoPlay = data.autoPlay;
+                    if (typeof data.interval === 'number' && data.interval >= 1000) {
+                        this.interval = data.interval;
                     }
-                }
+                    if (typeof data.animationSpeed === 'number' && data.animationSpeed >= 100) {
+                        this.animationSpeed = data.animationSpeed;
+                        this.slides.forEach((slide) => {
+                            slide.style.transitionDuration = `${this.animationSpeed}ms`;
+                        });
+                    }
+                    if (this.images.length > 1) {
+                        if (this.autoPlay) {
+                            this.startAutoPlay();
+                        } else {
+                            this.stopAutoPlay();
+                        }
+                    }
+                }, () => {
+                    // Use default settings when settings node is absent or unreadable
+                });
             }
 
-            setupSlider() {
+            listenToSlides() {
+                const slidesQuery = window.rtdb.ref(window.SLIDES_PATH).orderByChild('order');
+
+                slidesQuery.on('value', (snapshot) => {
+                    const loaded = [];
+                    snapshot.forEach((childSnap) => {
+                        const data = childSnap.val();
+                        if (data && data.active !== false && data.url) {
+                            loaded.push({
+                                id: childSnap.key,
+                                url: data.url,
+                                title: data.title || '',
+                                caption: data.caption || '',
+                                order: typeof data.order === 'number' ? data.order : 0
+                            });
+                        }
+                    });
+
+                    loaded.sort((a, b) => a.order - b.order);
+                    this.images = loaded;
+                    this.renderSlides();
+                }, (error) => {
+                    console.error('Firebase Realtime Database slides error:', error);
+                    this.showErrorState('تعذر الاتصال بقاعدة البيانات حالياً');
+                });
+            }
+
+            renderSlides() {
+                this.stopAutoPlay();
                 this.slidesContainer.innerHTML = '';
                 this.dotsContainer.innerHTML = '';
+                if (this.counterEl) {
+                    this.counterEl.remove();
+                    this.counterEl = null;
+                }
+
+                if (this.images.length === 0) {
+                    this.prevBtn.style.display = 'none';
+                    this.nextBtn.style.display = 'none';
+                    this.dotsContainer.style.display = 'none';
+                    this.showEmptyState();
+                    return;
+                }
+
                 const counterDiv = document.createElement('div');
                 counterDiv.className = 'image-counter';
                 counterDiv.textContent = `1 / ${this.images.length}`;
-                this.container.querySelector('.gallery-slider').appendChild(counterDiv);
+                this.sliderEl.appendChild(counterDiv);
                 this.counterEl = counterDiv;
 
+                const hasMultiple = this.images.length > 1;
+                this.prevBtn.style.display = hasMultiple ? 'flex' : 'none';
+                this.nextBtn.style.display = hasMultiple ? 'flex' : 'none';
+                this.dotsContainer.style.display = hasMultiple ? 'flex' : 'none';
+
                 this.images.forEach((img, index) => {
-                    const slide = document.createElement('img');
+                    const slide = document.createElement('div');
                     slide.className = `slide ${index === 0 ? 'active' : ''}`;
-                    slide.src = img.url;
-                    slide.alt = img.name;
-                    slide.loading = index === 0 ? 'eager' : 'lazy';
-                    slide.onerror = () => { slide.style.display = 'none'; };
+                    slide.style.transitionDuration = `${this.animationSpeed}ms`;
+
+                    const imgEl = document.createElement('img');
+                    imgEl.src = img.url;
+                    imgEl.alt = img.title || `صورة ${index + 1}`;
+                    imgEl.loading = index === 0 ? 'eager' : 'lazy';
+                    imgEl.onload = () => slide.classList.add('loaded');
+                    imgEl.onerror = () => {
+                        slide.innerHTML = `
+                            <div class="gallery-empty">
+                                <i class="fas fa-image"></i>
+                                <p>تعذر تحميل هذه الصورة</p>
+                            </div>
+                        `;
+                    };
+                    slide.appendChild(imgEl);
+
+                    if (img.title || img.caption) {
+                        const captionEl = document.createElement('div');
+                        captionEl.className = 'slide-caption';
+                        if (img.title) {
+                            const h4 = document.createElement('h4');
+                            h4.textContent = img.title;
+                            captionEl.appendChild(h4);
+                        }
+                        if (img.caption) {
+                            const p = document.createElement('p');
+                            p.textContent = img.caption;
+                            captionEl.appendChild(p);
+                        }
+                        slide.appendChild(captionEl);
+                    }
+
                     this.slidesContainer.appendChild(slide);
 
                     const dot = document.createElement('div');
@@ -340,36 +444,58 @@
                 this.slides = this.slidesContainer.querySelectorAll('.slide');
                 this.dots = this.dotsContainer.querySelectorAll('.dot');
                 this.currentIndex = 0;
+
+                if (this.autoPlay && this.images.length > 1) {
+                    this.startAutoPlay();
+                }
             }
 
             goToSlide(index) {
-                if (index === this.currentIndex || index < 0 || index >= this.images.length) return;
-                this.slides[this.currentIndex].classList.remove('active');
-                this.dots[this.currentIndex].classList.remove('active');
+                if (this.images.length === 0 || index === this.currentIndex || index < 0 || index >= this.images.length) return;
+                this.slides[this.currentIndex]?.classList.remove('active');
+                this.dots[this.currentIndex]?.classList.remove('active');
                 this.currentIndex = index;
-                this.slides[this.currentIndex].classList.add('active');
-                this.dots[this.currentIndex].classList.add('active');
-                if (this.counterEl) this.counterEl.textContent = `${this.currentIndex + 1} / ${this.images.length}`;
-                if (this.autoPlay) { this.stopAutoPlay(); this.startAutoPlay(); }
+                this.slides[this.currentIndex]?.classList.add('active');
+                this.dots[this.currentIndex]?.classList.add('active');
+                if (this.counterEl) {
+                    this.counterEl.textContent = `${this.currentIndex + 1} / ${this.images.length}`;
+                }
+                if (this.autoPlay && this.images.length > 1) {
+                    this.stopAutoPlay();
+                    this.startAutoPlay();
+                }
             }
 
             nextSlide() {
+                if (this.images.length <= 1) return;
                 this.goToSlide((this.currentIndex + 1) % this.images.length);
+            }
+
+            prevSlide() {
+                if (this.images.length <= 1) return;
+                this.goToSlide((this.currentIndex - 1 + this.images.length) % this.images.length);
             }
 
             startAutoPlay() {
                 this.stopAutoPlay();
+                if (this.images.length <= 1) return;
                 let progress = 0;
                 const step = 100 / (this.interval / 50);
                 this.progressTimer = setInterval(() => {
                     progress += step;
                     this.progressBar.style.width = Math.min(progress, 100) + '%';
-                    if (progress >= 100) { this.nextSlide(); progress = 0; }
+                    if (progress >= 100) {
+                        this.nextSlide();
+                        progress = 0;
+                    }
                 }, 50);
             }
 
             stopAutoPlay() {
-                if (this.progressTimer) { clearInterval(this.progressTimer); this.progressTimer = null; }
+                if (this.progressTimer) {
+                    clearInterval(this.progressTimer);
+                    this.progressTimer = null;
+                }
                 this.progressBar.style.width = '0%';
             }
 
@@ -377,10 +503,23 @@
                 this.slidesContainer.innerHTML = `
                     <div class="gallery-empty">
                         <i class="fas fa-images"></i>
-                        <h3>لا توجد صور في المستودع</h3>
-                        <p>أضف صوراً إلى مستودع GitHub لعرضها هنا</p>
-                        <a href="https://github.com/${this.githubUser}/${this.githubRepo}/upload/${this.githubBranch}" class="github-link" target="_blank">
-                            <i class="fas fa-upload"></i> رفع صور جديدة
+                        <h3>لا توجد صور مضافة حالياً</h3>
+                        <p>يمكنك إضافة وتبديل صور السلايدات بسهولة من لوحة التحكم</p>
+                        <a href="admin.html" class="admin-link-btn" target="_self">
+                            <i class="fas fa-sliders-h"></i> فتح لوحة التحكم
+                        </a>
+                    </div>
+                `;
+            }
+
+            showErrorState(message) {
+                this.slidesContainer.innerHTML = `
+                    <div class="gallery-empty">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>${message}</h3>
+                        <p>تأكد من ضبط قواعد القراءة العامة (Rules) في Firebase Realtime Database</p>
+                        <a href="admin.html" class="admin-link-btn" target="_self">
+                            <i class="fas fa-cog"></i> لوحة التحكم والإعداد
                         </a>
                     </div>
                 `;
@@ -388,10 +527,7 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            window.publicSlider = new GitHubGallerySlider('gallery-container', {
-                githubUser: 'tasreehamnee-ux',
-                githubRepo: 'gallery-images',
-                githubBranch: 'mainhttps',
+            window.publicSlider = new FirebaseGallerySlider('gallery-container', {
                 autoPlay: true,
                 interval: 5000,
                 animationSpeed: 800
@@ -1300,6 +1436,11 @@
             <p>جميع الحقوق محفوظة</p>
             <div class="footer-bottom">
                 <p>تم تطويره بواسطة فريق التطوير</p>
+                <p style="margin-top: 8px;">
+                    <a href="admin.html" target="_self" style="color: #e8c96a; text-decoration: none; font-weight: 600;">
+                        <i class="fas fa-sliders-h"></i> لوحة تحكم السلايدر
+                    </a>
+                </p>
             </div>
         </div>
     </footer>

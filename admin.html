@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم السلايدر - قسم التصاريح الأمنية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --primary-blue: #1e3a5f;
+            --primary-green: #0d7377;
+            --accent-gold: #d4a843;
+            --accent-gold-light: #e8c96a;
+            --bg-cream: #f5f0e8;
+            --bg-white: #ffffff;
+            --text-dark: #1a1a2e;
+            --text-muted: #6b7280;
+            --danger: #dc2626;
+            --success: #059669;
+            --warning: #d97706;
+            --gradient-hero: linear-gradient(135deg, #1e3a5f 0%, #0d7377 55%, #14919b 100%);
+            --shadow-card: 0 10px 30px rgba(30, 58, 95, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-cream);
+            color: var(--text-dark);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .admin-header {
+            background: var(--gradient-hero);
+            color: white;
+            padding: 16px 24px;
+            box-shadow: 0 6px 24px rgba(30, 58, 95, 0.25);
+            border-bottom: 2px solid rgba(212, 168, 67, 0.4);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-light));
+            color: var(--primary-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            box-shadow: 0 4px 15px rgba(212, 168, 67, 0.35);
+        }
+
+        .brand h1 {
+            font-size: 1.15rem;
+            font-weight: 800;
+        }
+
+        .brand span {
+            font-size: 0.8rem;
+            opacity: 0.85;
+            display: block;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .user-pill {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(212, 168, 67, 0.35);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Buttons */
+        .btn {
+            font-family: 'Cairo', sans-serif;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 18px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-light));
+            color: var(--primary-blue);
+        }
+
+        .btn-gold:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(212, 168, 67, 0.35);
+        }
+
+        .btn-primary {
+            background: var(--gradient-hero);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(30, 58, 95, 0.25);
+        }
+
+        .btn-outline-light {
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-outline-light:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        .btn-soft {
+            background: #eef2f6;
+            color: var(--primary-blue);
+        }
+
+        .btn-soft:hover:not(:disabled) {
+            background: #e2e8f0;
+        }
+
+        .btn-danger {
+            background: #fee2e2;
+            color: var(--danger);
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 7px 12px;
+            font-size: 0.82rem;
+            border-radius: 8px;
+        }
+
+        /* Layout */
+        .container {
+            max-width: 1200px;
+            margin: 28px auto;
+            padding: 0 20px 50px;
+        }
+
+        .card {
+            background: var(--bg-white);
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: var(--shadow-card);
+            border: 1px solid rgba(212, 168, 67, 0.18);
+            margin-bottom: 24px;
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--primary-blue);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .card-title i {
+            color: var(--accent-gold);
+        }
+
+        /* Login View */
+        .login-wrapper {
+            max-width: 460px;
+            margin: 50px auto;
+            padding: 0 20px;
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 22px;
+            padding: 34px 28px;
+            box-shadow: 0 20px 50px rgba(30, 58, 95, 0.18);
+            border: 1px solid rgba(212, 168, 67, 0.3);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .login-header .icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 18px;
+            background: var(--gradient-hero);
+            color: var(--accent-gold-light);
+            font-size: 1.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px;
+        }
+
+        .login-header h2 {
+            color: var(--primary-blue);
+            font-size: 1.35rem;
+            font-weight: 800;
+        }
+
+        .login-header p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 700;
+            font-size: 0.88rem;
+            color: var(--primary-blue);
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            font-family: 'Cairo', sans-serif;
+            padding: 11px 14px;
+            border-radius: 10px;
+            border: 1.5px solid #dbe2ea;
+            font-size: 0.92rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            background: #fafbfd;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-green);
+            box-shadow: 0 0 0 3px rgba(13, 115, 119, 0.14);
+            background: white;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        @media (max-width: 960px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            background: #f1f5f9;
+            padding: 5px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            font-family: 'Cairo', sans-serif;
+            border: none;
+            background: transparent;
+            padding: 9px 12px;
+            border-radius: 9px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: var(--primary-blue);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        /* Dropzone */
+        .dropzone {
+            border: 2px dashed rgba(13, 115, 119, 0.4);
+            border-radius: 14px;
+            padding: 24px 16px;
+            text-align: center;
+            cursor: pointer;
+            background: #f8fbfb;
+            transition: all 0.2s ease;
+            margin-bottom: 14px;
+        }
+
+        .dropzone:hover,
+        .dropzone.dragover {
+            border-color: var(--accent-gold);
+            background: #fffbeb;
+        }
+
+        .dropzone i {
+            font-size: 2rem;
+            color: var(--primary-green);
+            margin-bottom: 8px;
+        }
+
+        .dropzone p {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--primary-blue);
+        }
+
+        .dropzone small {
+            color: var(--text-muted);
+            font-size: 0.78rem;
+        }
+
+        .preview-box {
+            display: none;
+            margin-bottom: 14px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            background: #0f172a;
+            position: relative;
+        }
+
+        .preview-box img {
+            width: 100%;
+            max-height: 220px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .preview-meta {
+            background: rgba(15, 23, 42, 0.85);
+            color: #e2e8f0;
+            font-size: 0.78rem;
+            padding: 6px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Progress Bar */
+        .upload-progress {
+            display: none;
+            margin-bottom: 14px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary-green), var(--accent-gold));
+            transition: width 0.2s ease;
+        }
+
+        .progress-text {
+            font-size: 0.8rem;
+            color: var(--primary-blue);
+            margin-top: 5px;
+            font-weight: 600;
+        }
+
+        /* Slides List */
+        .slides-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 18px;
+        }
+
+        .slide-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1.5px solid #e5e7eb;
+            box-shadow: 0 6px 20px rgba(30, 58, 95, 0.06);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .slide-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(30, 58, 95, 0.12);
+        }
+
+        .slide-card.inactive {
+            opacity: 0.68;
+            border-style: dashed;
+        }
+
+        .slide-thumb-wrap {
+            position: relative;
+            height: 180px;
+            background: linear-gradient(135deg, #1e3a5f, #0d7377);
+        }
+
+        .slide-thumb-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .slide-badges {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            left: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            backdrop-filter: blur(8px);
+        }
+
+        .badge-order {
+            background: rgba(15, 29, 48, 0.75);
+            color: var(--accent-gold-light);
+            border: 1px solid rgba(212, 168, 67, 0.4);
+        }
+
+        .badge-active {
+            background: rgba(5, 150, 105, 0.88);
+            color: white;
+        }
+
+        .badge-hidden {
+            background: rgba(107, 114, 128, 0.9);
+            color: white;
+        }
+
+        .slide-body {
+            padding: 14px 16px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .slide-body h4 {
+            font-size: 0.98rem;
+            color: var(--primary-blue);
+            font-weight: 700;
+        }
+
+        .slide-body p {
+            font-size: 0.83rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .slide-source {
+            font-size: 0.74rem;
+            color: var(--primary-green);
+            font-weight: 600;
+            margin-top: auto;
+            padding-top: 6px;
+        }
+
+        .slide-actions {
+            padding: 12px 14px;
+            background: #f8fafc;
+            border-top: 1px solid #eef2f6;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .slide-actions .btn-swap {
+            flex: 1 1 100%;
+            background: linear-gradient(135deg, #1e3a5f, #0d7377);
+            color: white;
+        }
+
+        .slide-actions .btn-swap:hover {
+            filter: brightness(1.08);
+        }
+
+        /* Alert / Guide */
+        .alert {
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 0.86rem;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            line-height: 1.6;
+        }
+
+        .alert-info {
+            background: #eff6ff;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+        }
+
+        .alert-warning {
+            background: #fffbeb;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+
+        .alert-danger {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        /* Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 999;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 520px;
+            padding: 24px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #eef2f6;
+        }
+
+        .modal-header h3 {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--primary-blue);
+        }
+
+        .close-btn {
+            background: #f1f5f9;
+            border: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1rem;
+            color: var(--text-dark);
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: #1e293b;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 240px;
+            border-right: 4px solid var(--accent-gold);
+        }
+
+        .toast.success { border-right-color: var(--success); }
+        .toast.error { border-right-color: var(--danger); }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 10px 0;
+        }
+
+        .checkbox-row input {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-green);
+        }
+
+        .empty-list {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-list i {
+            font-size: 2.8rem;
+            color: var(--accent-gold);
+            margin-bottom: 10px;
+        }
+
+        details.setup-guide {
+            margin-top: 16px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 0.84rem;
+        }
+
+        details.setup-guide summary {
+            cursor: pointer;
+            font-weight: 700;
+            color: var(--primary-blue);
+        }
+
+        details.setup-guide ol {
+            margin-top: 10px;
+            padding-right: 20px;
+            line-height: 1.8;
+            color: #334155;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="admin-header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-icon"><i class="fas fa-sliders-h"></i></div>
+                <div>
+                    <h1>لوحة تحكم معرض الصور (السلايدر)</h1>
+                    <span>قسم التصاريح الأمنية - وزارة الشباب والرياضة</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <a href="index.html" class="btn btn-outline-light btn-sm">
+                    <i class="fas fa-external-link-alt"></i> عرض الموقع
+                </a>
+                <div id="user-pill" class="user-pill" style="display:none;">
+                    <i class="fas fa-user-shield"></i>
+                    <span id="user-email"></span>
+                </div>
+                <button id="logout-btn" class="btn btn-gold btn-sm" style="display:none;">
+                    <i class="fas fa-sign-out-alt"></i> تسجيل الخروج
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Login View -->
+    <div id="login-view" class="login-wrapper">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="icon"><i class="fas fa-lock"></i></div>
+                <h2>تسجيل دخول الإدارة</h2>
+                <p>أدخل حساب المسؤول المرتبط بـ Firebase لإدارة صور السلايدات</p>
+            </div>
+            <div id="file-protocol-warning" class="alert alert-warning" style="display:none;">
+                <i class="fas fa-exclamation-triangle"></i>
+                <div>
+                    <strong>تنبيه مهم:</strong> تم فتح الصفحة مباشرة من الملف (<code>file://</code>). تسجيل دخول Firebase يتطلب التشغيل عبر رابط <code>http://</code> أو <code>https://</code>.
+                    <br>شغّل ملف <strong>start-local.bat</strong> في نفس المجلد لفتح اللوحة على <code>http://localhost:8080/admin.html</code>، أو افتحها بعد الرفع على GitHub Pages.
+                </div>
+            </div>
+            <div id="login-error" class="alert alert-danger" style="display:none;"></div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label class="form-label" for="login-email">البريد الإلكتروني</label>
+                    <input type="email" id="login-email" class="form-control" placeholder="admin@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="login-password">كلمة المرور</label>
+                    <input type="password" id="login-password" class="form-control" placeholder="••••••••" required>
+                </div>
+                <button type="submit" id="login-submit" class="btn btn-primary" style="width:100%;">
+                    <i class="fas fa-sign-in-alt"></i> دخول إلى لوحة التحكم
+                </button>
+            </form>
+
+            <details class="setup-guide">
+                <summary><i class="fas fa-info-circle"></i> خطوات تفعيل الحساب لأول مرة في Firebase</summary>
+                <ol>
+                    <li>افتح مشروع <strong>myimageslider</strong> في Firebase Console.</li>
+                    <li>من قائمة <strong>Security &gt; Authentication</strong> فعّل طريقة <strong>Email/Password</strong> ثم أضف مستخدماً جديداً من تبويب <strong>Users</strong>.</li>
+                    <li>من <strong>Realtime Database</strong> افتح تبويب <strong>Rules</strong> والصق قواعد ملف <code>database.rules.json</code> ثم اضغط <strong>Publish</strong>.</li>
+                    <li>بما أنك على الخطة المجانية (Spark)، يتم ضغط الصور وحفظها مباشرة في Realtime Database بدون الحاجة لتفعيل Firebase Storage.</li>
+                </ol>
+            </details>
+        </div>
+    </div>
+
+    <!-- Dashboard View -->
+    <main id="dashboard-view" class="container" style="display:none;">
+        <div id="firestore-warning" class="alert alert-danger" style="display:none;"></div>
+
+        <div class="grid-2">
+            <!-- Add New Slide -->
+            <section class="card">
+                <div class="card-title">
+                    <span><i class="fas fa-plus-circle"></i> إضافة سلايد جديد</span>
+                </div>
+
+                <div class="tabs" id="add-mode-tabs">
+                    <button type="button" class="tab-btn active" data-mode="file">
+                        <i class="fas fa-upload"></i> رفع صورة من الجهاز
+                    </button>
+                    <button type="button" class="tab-btn" data-mode="url">
+                        <i class="fas fa-link"></i> رابط صورة مباشر
+                    </button>
+                </div>
+
+                <form id="add-slide-form">
+                    <div id="add-file-pane">
+                        <div class="dropzone" id="add-dropzone">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>اضغط لاختيار صورة أو اسحبها هنا</p>
+                            <small>يدعم JPG, PNG, WEBP — يتم الضغط تلقائياً وحفظها مجاناً في Realtime Database</small>
+                            <input type="file" id="add-file-input" accept="image/*" hidden>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="add-storage-mode">طريقة حفظ الصورة المرفوعة</label>
+                            <select id="add-storage-mode" class="form-control">
+                                <option value="compressed" selected>حفظ مضغوط في Realtime Database مباشرة (مجاني - موصى به)</option>
+                                <option value="auto">تلقائي (Firebase Storage ثم Realtime Database مضغوط)</option>
+                                <option value="storage">Firebase Storage فقط</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="add-url-pane" style="display:none;">
+                        <div class="form-group">
+                            <label class="form-label" for="add-url-input">رابط الصورة (URL)</label>
+                            <input type="url" id="add-url-input" class="form-control" placeholder="https://example.com/photo.jpg">
+                        </div>
+                    </div>
+
+                    <div class="preview-box" id="add-preview-box">
+                        <img id="add-preview-img" src="" alt="معاينة الصورة">
+                        <div class="preview-meta">
+                            <span id="add-preview-name">معاينة</span>
+                            <span id="add-preview-size"></span>
+                        </div>
+                    </div>
+
+                    <div class="upload-progress" id="add-upload-progress">
+                        <div class="progress-track"><div class="progress-fill" id="add-progress-fill"></div></div>
+                        <div class="progress-text" id="add-progress-text">جاري الرفع...</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="add-title-input">عنوان الصورة (اختياري)</label>
+                        <input type="text" id="add-title-input" class="form-control" placeholder="مثال: افتتاح البطولة الرياضية">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="add-caption-input">وصف مختصر (اختياري)</label>
+                        <input type="text" id="add-caption-input" class="form-control" placeholder="مثال: جانب من تغطية الفعالية في بغداد">
+                    </div>
+
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="add-active-input" checked>
+                        <span>تفعيل وإظهار السلايد في الموقع فوراً</span>
+                    </label>
+
+                    <button type="submit" id="add-submit-btn" class="btn btn-gold" style="width:100%; margin-top:8px;">
+                        <i class="fas fa-save"></i> حفظ وإضافة إلى السلايدر
+                    </button>
+                </form>
+            </section>
+
+            <!-- Slider Settings -->
+            <section class="card">
+                <div class="card-title">
+                    <span><i class="fas fa-cog"></i> إعدادات العرض التلقائي</span>
+                </div>
+                <div class="alert alert-info">
+                    <i class="fas fa-bolt"></i>
+                    <span>أي تغيير هنا أو في الصور ينعكس مباشرة على صفحة الموقع الرئيسية في الوقت الحقيقي.</span>
+                </div>
+                <form id="settings-form">
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="setting-autoplay" checked>
+                        <span>تشغيل التنقل التلقائي بين السلايدات</span>
+                    </label>
+
+                    <div class="form-group">
+                        <label class="form-label" for="setting-interval">مدة بقاء كل صورة (بالثواني)</label>
+                        <input type="number" id="setting-interval" class="form-control" min="1" max="60" value="5">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="setting-speed">سرعة الانتقال (بالملي ثانية)</label>
+                        <input type="number" id="setting-speed" class="form-control" min="200" max="3000" step="100" value="800">
+                    </div>
+
+                    <button type="submit" id="settings-save-btn" class="btn btn-primary" style="width:100%;">
+                        <i class="fas fa-check-circle"></i> حفظ الإعدادات
+                    </button>
+                </form>
+            </section>
+        </div>
+
+        <!-- Slides Management List -->
+        <section class="card">
+            <div class="card-title">
+                <span><i class="fas fa-images"></i> إدارة السلايدات الحالية (<span id="slides-count">0</span>)</span>
+                <span style="font-size:0.82rem; color:var(--text-muted); font-weight:600;">استخدم زر "تبديل الصورة" لتغيير صورة أي سلايد يدوياً</span>
+            </div>
+
+            <div id="slides-list" class="slides-grid">
+                <div class="empty-list">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>جاري تحميل السلايدات...</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Replace Image Modal -->
+    <div id="swap-modal" class="modal-backdrop">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-exchange-alt" style="color:var(--accent-gold);"></i> تبديل صورة السلايد</h3>
+                <button type="button" class="close-btn" id="close-swap-modal">&times;</button>
+            </div>
+
+            <div class="tabs" id="swap-mode-tabs">
+                <button type="button" class="tab-btn active" data-mode="file">
+                    <i class="fas fa-upload"></i> رفع صورة بديلة
+                </button>
+                <button type="button" class="tab-btn" data-mode="url">
+                    <i class="fas fa-link"></i> رابط صورة بديل
+                </button>
+            </div>
+
+            <form id="swap-form">
+                <input type="hidden" id="swap-slide-id">
+                <div id="swap-file-pane">
+                    <div class="dropzone" id="swap-dropzone">
+                        <i class="fas fa-image"></i>
+                        <p>اختر الصورة الجديدة من جهازك</p>
+                        <small>سيتم استبدال الصورة القديمة فوراً مع الحفاظ على ترتيب السلايد</small>
+                        <input type="file" id="swap-file-input" accept="image/*" hidden>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="swap-storage-mode">طريقة حفظ الصورة البديلة</label>
+                        <select id="swap-storage-mode" class="form-control">
+                            <option value="compressed" selected>حفظ مضغوط في Realtime Database مباشرة (مجاني - موصى به)</option>
+                            <option value="auto">تلقائي (Firebase Storage ثم Realtime Database مضغوط)</option>
+                            <option value="storage">Firebase Storage فقط</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="swap-url-pane" style="display:none;">
+                    <div class="form-group">
+                        <label class="form-label" for="swap-url-input">رابط الصورة الجديد</label>
+                        <input type="url" id="swap-url-input" class="form-control" placeholder="https://example.com/new-image.jpg">
+                    </div>
+                </div>
+
+                <div class="preview-box" id="swap-preview-box">
+                    <img id="swap-preview-img" src="" alt="معاينة الصورة البديلة">
+                    <div class="preview-meta">
+                        <span id="swap-preview-name">الصورة الجديدة</span>
+                        <span id="swap-preview-size"></span>
+                    </div>
+                </div>
+
+                <div class="upload-progress" id="swap-upload-progress">
+                    <div class="progress-track"><div class="progress-fill" id="swap-progress-fill"></div></div>
+                    <div class="progress-text" id="swap-progress-text">جاري تبديل الصورة...</div>
+                </div>
+
+                <div style="display:flex; gap:10px; margin-top:14px;">
+                    <button type="submit" id="swap-submit-btn" class="btn btn-gold" style="flex:1;">
+                        <i class="fas fa-check"></i> تأكيد تبديل الصورة
+                    </button>
+                    <button type="button" class="btn btn-soft" id="cancel-swap-btn">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Text Modal -->
+    <div id="edit-modal" class="modal-backdrop">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-edit" style="color:var(--accent-gold);"></i> تعديل بيانات السلايد</h3>
+                <button type="button" class="close-btn" id="close-edit-modal">&times;</button>
+            </div>
+            <form id="edit-form">
+                <input type="hidden" id="edit-slide-id">
+                <div class="form-group">
+                    <label class="form-label" for="edit-title-input">العنوان</label>
+                    <input type="text" id="edit-title-input" class="form-control" placeholder="عنوان اختياري">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="edit-caption-input">الوصف</label>
+                    <input type="text" id="edit-caption-input" class="form-control" placeholder="وصف اختياري">
+                </div>
+                <label class="checkbox-row">
+                    <input type="checkbox" id="edit-active-input">
+                    <span>ظاهر في السلايدر</span>
+                </label>
+                <div style="display:flex; gap:10px; margin-top:14px;">
+                    <button type="submit" class="btn btn-primary" style="flex:1;">
+                        <i class="fas fa-save"></i> حفظ التعديلات
+                    </button>
+                    <button type="button" class="btn btn-soft" id="cancel-edit-btn">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-storage-compat.js"></script>
+    <script src="firebase-config.js"></script>
+
+    <script>
+        const rtdb = window.rtdb;
+        const auth = window.fbAuth;
+        const storage = window.fbStorage;
+        const SLIDES_PATH = window.SLIDES_PATH;
+        const SETTINGS_PATH = window.SETTINGS_PATH;
+        const serverTimestamp = () => firebase.database.ServerValue.TIMESTAMP;
+
+        // State
+        let slides = [];
+        let slidesRefListener = null;
+        let addMode = 'file';
+        let addSelectedFile = null;
+        let swapMode = 'file';
+        let swapSelectedFile = null;
+
+        // Elements
+        const loginView = document.getElementById('login-view');
+        const dashboardView = document.getElementById('dashboard-view');
+        const loginForm = document.getElementById('login-form');
+        const loginError = document.getElementById('login-error');
+        const logoutBtn = document.getElementById('logout-btn');
+        const userPill = document.getElementById('user-pill');
+        const userEmailEl = document.getElementById('user-email');
+        const firestoreWarning = document.getElementById('firestore-warning');
+        const slidesListEl = document.getElementById('slides-list');
+        const slidesCountEl = document.getElementById('slides-count');
+
+        // Helpers
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icon = document.createElement('i');
+            icon.className = type === 'error' ? 'fas fa-times-circle' : 'fas fa-check-circle';
+            const text = document.createElement('span');
+            text.textContent = message;
+            toast.append(icon, text);
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 4000);
+        }
+
+        function formatBytes(bytes) {
+            if (!bytes) return '';
+            if (bytes < 1024) return `${bytes} B`;
+            if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+            return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+        }
+
+        if (window.location.protocol === 'file:') {
+            document.getElementById('file-protocol-warning').style.display = 'flex';
+        }
+
+        function translateAuthError(code) {
+            switch (code) {
+                case 'auth/invalid-credential':
+                case 'auth/user-not-found':
+                case 'auth/wrong-password':
+                    return 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+                case 'auth/invalid-email':
+                    return 'صيغة البريد الإلكتروني غير صحيحة.';
+                case 'auth/operation-not-allowed':
+                    return 'يرجى تفعيل تسجيل الدخول بالبريد الإلكتروني وكلمة المرور من Firebase Console > Authentication.';
+                case 'auth/operation-not-supported-in-this-environment':
+                    return 'لا يمكن تسجيل الدخول عند فتح الملف مباشرة (file://). يرجى تشغيل start-local.bat أو فتح الصفحة عبر رابط http/https.';
+                case 'auth/too-many-requests':
+                    return 'تم حظر المحاولات مؤقتاً لكثرة المحاولات الخاطئة. انتظر قليلاً ثم أعد المحاولة.';
+                case 'auth/network-request-failed':
+                    return 'تعذر الاتصال بالشبكة. تحقق من اتصال الإنترنت.';
+                default:
+                    return `حدث خطأ أثناء تسجيل الدخول (${code || 'unknown'}).`;
+            }
+        }
+
+        async function compressImageToDataUrl(file) {
+            const bitmapUrl = URL.createObjectURL(file);
+            try {
+                const img = await new Promise((resolve, reject) => {
+                    const image = new Image();
+                    image.onload = () => resolve(image);
+                    image.onerror = () => reject(new Error('تعذر قراءة الصورة'));
+                    image.src = bitmapUrl;
+                });
+
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                let maxDim = 1280;
+                let quality = 0.82;
+                let dataUrl = '';
+
+                for (let attempt = 0; attempt < 5; attempt++) {
+                    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+                    canvas.width = Math.max(1, Math.round(img.width * scale));
+                    canvas.height = Math.max(1, Math.round(img.height * scale));
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                    dataUrl = canvas.toDataURL('image/webp', quality);
+                    if (!dataUrl.startsWith('data:image/webp')) {
+                        dataUrl = canvas.toDataURL('image/jpeg', quality);
+                    }
+
+                    if (dataUrl.length <= 750000) {
+                        return dataUrl;
+                    }
+                    maxDim = Math.round(maxDim * 0.8);
+                    quality = Math.max(0.45, quality - 0.1);
+                }
+
+                if (dataUrl.length > 950000) {
+                    throw new Error('حجم الصورة كبير جداً بعد الضغط. اختر صورة أصغر.');
+                }
+                return dataUrl;
+            } finally {
+                URL.revokeObjectURL(bitmapUrl);
+            }
+        }
+
+        async function uploadToFirebaseStorage(file, progressFillEl, progressTextEl) {
+            const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+            const path = `slides/${Date.now()}_${cleanName}`;
+            const fileRef = storage.ref(path);
+
+            const uploadTask = fileRef.put(file);
+
+            return new Promise((resolve, reject) => {
+                // Guard against stalled Storage CORS / unactivated bucket hanging forever
+                let settled = false;
+                const timeoutId = setTimeout(() => {
+                    if (!settled) {
+                        settled = true;
+                        try { uploadTask.cancel(); } catch (_) {}
+                        reject(new Error('storage-timeout'));
+                    }
+                }, 15000);
+
+                uploadTask.on(
+                    'state_changed',
+                    (snapshot) => {
+                        const pct = snapshot.totalBytes
+                            ? Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100)
+                            : 0;
+                        progressFillEl.style.width = `${pct}%`;
+                        progressTextEl.textContent = `جاري الرفع إلى Firebase Storage: ${pct}%`;
+                    },
+                    (error) => {
+                        if (!settled) {
+                            settled = true;
+                            clearTimeout(timeoutId);
+                            reject(error);
+                        }
+                    },
+                    async () => {
+                        if (!settled) {
+                            settled = true;
+                            clearTimeout(timeoutId);
+                            const url = await uploadTask.snapshot.ref.getDownloadURL();
+                            resolve({ url, storagePath: path, sourceType: 'storage' });
+                        }
+                    }
+                );
+            });
+        }
+
+        async function resolveImageUpload(file, mode, progressWrap, progressFill, progressText) {
+            progressWrap.style.display = 'block';
+            progressFill.style.width = '15%';
+
+            if (mode === 'compressed') {
+                progressText.textContent = 'جاري ضغط الصورة للحفظ في Realtime Database...';
+                const url = await compressImageToDataUrl(file);
+                progressFill.style.width = '100%';
+                return { url, storagePath: null, sourceType: 'compressed' };
+            }
+
+            if (mode === 'storage') {
+                return await uploadToFirebaseStorage(file, progressFill, progressText);
+            }
+
+            // Auto mode: try Storage first, fallback to compressed Realtime Database on failure
+            try {
+                return await uploadToFirebaseStorage(file, progressFill, progressText);
+            } catch (storageErr) {
+                console.warn('Storage upload unavailable, falling back to compressed Realtime Database:', storageErr);
+                progressText.textContent = 'Storage غير متاح، جاري ضغط الصورة وحفظها في Realtime Database...';
+                progressFill.style.width = '65%';
+                const url = await compressImageToDataUrl(file);
+                progressFill.style.width = '100%';
+                return { url, storagePath: null, sourceType: 'compressed' };
+            }
+        }
+
+        async function safeDeleteStorageFile(storagePath) {
+            if (!storagePath) return;
+            try {
+                await storage.ref(storagePath).delete();
+            } catch (err) {
+                console.warn('Could not delete old storage object:', err);
+            }
+        }
+
+        // Auth State
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                loginView.style.display = 'none';
+                dashboardView.style.display = 'block';
+                logoutBtn.style.display = 'inline-flex';
+                userPill.style.display = 'flex';
+                userEmailEl.textContent = user.email || 'مسؤول';
+                startDashboardListeners();
+            } else {
+                loginView.style.display = 'block';
+                dashboardView.style.display = 'none';
+                logoutBtn.style.display = 'none';
+                userPill.style.display = 'none';
+                stopDashboardListeners();
+            }
+        });
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            loginError.style.display = 'none';
+            const btn = document.getElementById('login-submit');
+            btn.disabled = true;
+
+            try {
+                const email = document.getElementById('login-email').value.trim();
+                const password = document.getElementById('login-password').value;
+                await auth.signInWithEmailAndPassword(email, password);
+                showToast('تم تسجيل الدخول بنجاح');
+            } catch (error) {
+                loginError.textContent = translateAuthError(error.code);
+                loginError.style.display = 'flex';
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        logoutBtn.addEventListener('click', async () => {
+            await auth.signOut();
+            showToast('تم تسجيل الخروج');
+        });
+
+        // Dashboard Listeners
+        function stopDashboardListeners() {
+            if (slidesRefListener) {
+                slidesRefListener.off();
+                slidesRefListener = null;
+            }
+        }
+
+        async function startDashboardListeners() {
+            stopDashboardListeners();
+            firestoreWarning.style.display = 'none';
+
+            // Load Settings
+            try {
+                const settingsSnap = await rtdb.ref(SETTINGS_PATH).get();
+                if (settingsSnap.exists()) {
+                    const s = settingsSnap.val() || {};
+                    document.getElementById('setting-autoplay').checked = s.autoPlay !== false;
+                    document.getElementById('setting-interval').value = Math.round((s.interval || 5000) / 1000);
+                    document.getElementById('setting-speed').value = s.animationSpeed || 800;
+                }
+            } catch (err) {
+                console.warn('Settings load skipped:', err);
+            }
+
+            // Listen to Slides
+            slidesRefListener = rtdb.ref(SLIDES_PATH).orderByChild('order');
+            slidesRefListener.on('value', (snapshot) => {
+                slides = [];
+                snapshot.forEach((childSnap) => {
+                    const data = childSnap.val();
+                    if (data) {
+                        slides.push({ id: childSnap.key, ...data });
+                    }
+                });
+                slides.sort((a, b) => (a.order || 0) - (b.order || 0));
+                slidesCountEl.textContent = String(slides.length);
+                renderSlidesList();
+            }, (error) => {
+                console.error('Realtime Database read error:', error);
+                firestoreWarning.textContent = 'تعذر الوصول إلى Realtime Database. تأكد من تطبيق قواعد الأمان (database.rules.json) في تبويب Rules.';
+                firestoreWarning.style.display = 'flex';
+            });
+        }
+
+        function renderSlidesList() {
+            slidesListEl.innerHTML = '';
+
+            if (slides.length === 0) {
+                slidesListEl.innerHTML = `
+                    <div class="empty-list" style="grid-column: 1 / -1;">
+                        <i class="fas fa-photo-video"></i>
+                        <h3>لا توجد سلايدات بعد</h3>
+                        <p>استخدم نموذج "إضافة سلايد جديد" لإضافة أول صورة للمعرض.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            slides.forEach((slide, index) => {
+                const card = document.createElement('div');
+                card.className = `slide-card ${slide.active === false ? 'inactive' : ''}`;
+
+                // Thumbnail
+                const thumbWrap = document.createElement('div');
+                thumbWrap.className = 'slide-thumb-wrap';
+
+                const img = document.createElement('img');
+                img.src = slide.url;
+                img.alt = slide.title || `Slide ${index + 1}`;
+                thumbWrap.appendChild(img);
+
+                const badges = document.createElement('div');
+                badges.className = 'slide-badges';
+
+                const orderBadge = document.createElement('span');
+                orderBadge.className = 'badge badge-order';
+                orderBadge.textContent = `#${index + 1}`;
+
+                const statusBadge = document.createElement('span');
+                statusBadge.className = `badge ${slide.active === false ? 'badge-hidden' : 'badge-active'}`;
+                statusBadge.textContent = slide.active === false ? 'مخفي' : 'ظاهر';
+
+                badges.append(orderBadge, statusBadge);
+                thumbWrap.appendChild(badges);
+
+                // Body
+                const body = document.createElement('div');
+                body.className = 'slide-body';
+
+                const titleEl = document.createElement('h4');
+                titleEl.textContent = slide.title || `سلايد رقم ${index + 1}`;
+                body.appendChild(titleEl);
+
+                if (slide.caption) {
+                    const captionEl = document.createElement('p');
+                    captionEl.textContent = slide.caption;
+                    body.appendChild(captionEl);
+                }
+
+                const sourceEl = document.createElement('div');
+                sourceEl.className = 'slide-source';
+                const sourceMap = {
+                    storage: 'مخزنة على Firebase Storage',
+                    compressed: 'مخزنة مضغوطة في Realtime Database',
+                    url: 'رابط خارجي مباشر'
+                };
+                sourceEl.textContent = sourceMap[slide.sourceType] || 'صورة السلايد';
+                body.appendChild(sourceEl);
+
+                // Actions
+                const actions = document.createElement('div');
+                actions.className = 'slide-actions';
+
+                const swapBtn = document.createElement('button');
+                swapBtn.type = 'button';
+                swapBtn.className = 'btn btn-sm btn-swap';
+                swapBtn.innerHTML = '<i class="fas fa-exchange-alt"></i> تبديل الصورة';
+                swapBtn.addEventListener('click', () => openSwapModal(slide));
+
+                const editBtn = document.createElement('button');
+                editBtn.type = 'button';
+                editBtn.className = 'btn btn-sm btn-soft';
+                editBtn.innerHTML = '<i class="fas fa-pen"></i> تعديل';
+                editBtn.addEventListener('click', () => openEditModal(slide));
+
+                const toggleBtn = document.createElement('button');
+                toggleBtn.type = 'button';
+                toggleBtn.className = 'btn btn-sm btn-soft';
+                toggleBtn.innerHTML = slide.active === false
+                    ? '<i class="fas fa-eye"></i> إظهار'
+                    : '<i class="fas fa-eye-slash"></i> إخفاء';
+                toggleBtn.addEventListener('click', () => toggleSlideActive(slide));
+
+                const upBtn = document.createElement('button');
+                upBtn.type = 'button';
+                upBtn.className = 'btn btn-sm btn-soft';
+                upBtn.title = 'تقديم';
+                upBtn.disabled = index === 0;
+                upBtn.innerHTML = '<i class="fas fa-arrow-right"></i>';
+                upBtn.addEventListener('click', () => moveSlide(index, -1));
+
+                const downBtn = document.createElement('button');
+                downBtn.type = 'button';
+                downBtn.className = 'btn btn-sm btn-soft';
+                downBtn.title = 'تأخير';
+                downBtn.disabled = index === slides.length - 1;
+                downBtn.innerHTML = '<i class="fas fa-arrow-left"></i>';
+                downBtn.addEventListener('click', () => moveSlide(index, 1));
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'btn btn-sm btn-danger';
+                delBtn.title = 'حذف';
+                delBtn.innerHTML = '<i class="fas fa-trash"></i>';
+                delBtn.addEventListener('click', () => deleteSlide(slide));
+
+                actions.append(swapBtn, editBtn, toggleBtn, upBtn, downBtn, delBtn);
+                card.append(thumbWrap, body, actions);
+                slidesListEl.appendChild(card);
+            });
+        }
+
+        // File Picker / Dropzone helper
+        function setupFileSelector(dropzoneId, inputId, previewBoxId, previewImgId, previewNameId, previewSizeId, onSelect) {
+            const dropzone = document.getElementById(dropzoneId);
+            const fileInput = document.getElementById(inputId);
+            const previewBox = document.getElementById(previewBoxId);
+            const previewImg = document.getElementById(previewImgId);
+            const previewName = document.getElementById(previewNameId);
+            const previewSize = document.getElementById(previewSizeId);
+
+            function handleFile(file) {
+                if (!file || !file.type.startsWith('image/')) {
+                    showToast('يرجى اختيار ملف صورة صالح', 'error');
+                    return;
+                }
+                onSelect(file);
+                const objectUrl = URL.createObjectURL(file);
+                previewImg.onload = () => URL.revokeObjectURL(objectUrl);
+                previewImg.src = objectUrl;
+                previewName.textContent = file.name;
+                previewSize.textContent = formatBytes(file.size);
+                previewBox.style.display = 'block';
+            }
+
+            dropzone.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files[0]) handleFile(e.target.files[0]);
+            });
+            dropzone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropzone.classList.add('dragover');
+            });
+            dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+            dropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('dragover');
+                if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+            });
+        }
+
+        // Add Slide Tabs & Preview
+        document.querySelectorAll('#add-mode-tabs .tab-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#add-mode-tabs .tab-btn').forEach((b) => b.classList.remove('active'));
+                btn.classList.add('active');
+                addMode = btn.dataset.mode;
+                document.getElementById('add-file-pane').style.display = addMode === 'file' ? 'block' : 'none';
+                document.getElementById('add-url-pane').style.display = addMode === 'url' ? 'block' : 'none';
+                document.getElementById('add-preview-box').style.display = 'none';
+            });
+        });
+
+        setupFileSelector(
+            'add-dropzone',
+            'add-file-input',
+            'add-preview-box',
+            'add-preview-img',
+            'add-preview-name',
+            'add-preview-size',
+            (file) => { addSelectedFile = file; }
+        );
+
+        document.getElementById('add-url-input').addEventListener('input', (e) => {
+            const url = e.target.value.trim();
+            const previewBox = document.getElementById('add-preview-box');
+            if (url) {
+                document.getElementById('add-preview-img').src = url;
+                document.getElementById('add-preview-name').textContent = 'معاينة الرابط';
+                document.getElementById('add-preview-size').textContent = '';
+                previewBox.style.display = 'block';
+            } else {
+                previewBox.style.display = 'none';
+            }
+        });
+
+        // Submit Add Slide
+        document.getElementById('add-slide-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const submitBtn = document.getElementById('add-submit-btn');
+            const progressWrap = document.getElementById('add-upload-progress');
+            const progressFill = document.getElementById('add-progress-fill');
+            const progressText = document.getElementById('add-progress-text');
+
+            submitBtn.disabled = true;
+            try {
+                let imagePayload;
+                if (addMode === 'file') {
+                    if (!addSelectedFile) {
+                        throw new Error('يرجى اختيار صورة من جهازك أولاً');
+                    }
+                    const storageMode = document.getElementById('add-storage-mode').value;
+                    imagePayload = await resolveImageUpload(
+                        addSelectedFile,
+                        storageMode,
+                        progressWrap,
+                        progressFill,
+                        progressText
+                    );
+                } else {
+                    const url = document.getElementById('add-url-input').value.trim();
+                    if (!url) {
+                        throw new Error('يرجى إدخال رابط الصورة');
+                    }
+                    imagePayload = { url, storagePath: null, sourceType: 'url' };
+                }
+
+                const maxOrder = slides.reduce((max, s) => Math.max(max, typeof s.order === 'number' ? s.order : 0), 0);
+                const newSlideRef = rtdb.ref(SLIDES_PATH).push();
+                await newSlideRef.set({
+                    url: imagePayload.url,
+                    storagePath: imagePayload.storagePath || null,
+                    sourceType: imagePayload.sourceType,
+                    title: document.getElementById('add-title-input').value.trim(),
+                    caption: document.getElementById('add-caption-input').value.trim(),
+                    active: document.getElementById('add-active-input').checked,
+                    order: maxOrder + 1,
+                    createdAt: serverTimestamp(),
+                    updatedAt: serverTimestamp()
+                });
+
+                // Reset form
+                e.target.reset();
+                document.getElementById('add-active-input').checked = true;
+                document.getElementById('add-preview-box').style.display = 'none';
+                addSelectedFile = null;
+                showToast('تمت إضافة السلايد بنجاح');
+            } catch (err) {
+                console.error(err);
+                showToast(err.message || 'تعذر حفظ السلايد', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                setTimeout(() => {
+                    progressWrap.style.display = 'none';
+                    progressFill.style.width = '0%';
+                }, 600);
+            }
+        });
+
+        // Swap Image Modal
+        const swapModal = document.getElementById('swap-modal');
+        function openSwapModal(slide) {
+            swapSelectedFile = null;
+            document.getElementById('swap-form').reset();
+            document.getElementById('swap-slide-id').value = slide.id;
+            document.getElementById('swap-preview-box').style.display = 'none';
+            document.getElementById('swap-upload-progress').style.display = 'none';
+            swapModal.classList.add('open');
+        }
+
+        function closeSwapModal() {
+            swapModal.classList.remove('open');
+        }
+
+        document.getElementById('close-swap-modal').addEventListener('click', closeSwapModal);
+        document.getElementById('cancel-swap-btn').addEventListener('click', closeSwapModal);
+
+        document.querySelectorAll('#swap-mode-tabs .tab-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#swap-mode-tabs .tab-btn').forEach((b) => b.classList.remove('active'));
+                btn.classList.add('active');
+                swapMode = btn.dataset.mode;
+                document.getElementById('swap-file-pane').style.display = swapMode === 'file' ? 'block' : 'none';
+                document.getElementById('swap-url-pane').style.display = swapMode === 'url' ? 'block' : 'none';
+                document.getElementById('swap-preview-box').style.display = 'none';
+            });
+        });
+
+        setupFileSelector(
+            'swap-dropzone',
+            'swap-file-input',
+            'swap-preview-box',
+            'swap-preview-img',
+            'swap-preview-name',
+            'swap-preview-size',
+            (file) => { swapSelectedFile = file; }
+        );
+
+        document.getElementById('swap-url-input').addEventListener('input', (e) => {
+            const url = e.target.value.trim();
+            const previewBox = document.getElementById('swap-preview-box');
+            if (url) {
+                document.getElementById('swap-preview-img').src = url;
+                document.getElementById('swap-preview-name').textContent = 'معاينة الرابط الجديد';
+                document.getElementById('swap-preview-size').textContent = '';
+                previewBox.style.display = 'block';
+            } else {
+                previewBox.style.display = 'none';
+            }
+        });
+
+        document.getElementById('swap-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const slideId = document.getElementById('swap-slide-id').value;
+            const currentSlide = slides.find((s) => s.id === slideId);
+            if (!currentSlide) return;
+
+            const submitBtn = document.getElementById('swap-submit-btn');
+            const progressWrap = document.getElementById('swap-upload-progress');
+            const progressFill = document.getElementById('swap-progress-fill');
+            const progressText = document.getElementById('swap-progress-text');
+
+            submitBtn.disabled = true;
+            try {
+                let imagePayload;
+                if (swapMode === 'file') {
+                    if (!swapSelectedFile) {
+                        throw new Error('يرجى اختيار الصورة البديلة أولاً');
+                    }
+                    const storageMode = document.getElementById('swap-storage-mode').value;
+                    imagePayload = await resolveImageUpload(
+                        swapSelectedFile,
+                        storageMode,
+                        progressWrap,
+                        progressFill,
+                        progressText
+                    );
+                } else {
+                    const url = document.getElementById('swap-url-input').value.trim();
+                    if (!url) {
+                        throw new Error('يرجى إدخال رابط الصورة الجديد');
+                    }
+                    imagePayload = { url, storagePath: null, sourceType: 'url' };
+                }
+
+                const oldStoragePath = currentSlide.storagePath;
+                await rtdb.ref(`${SLIDES_PATH}/${slideId}`).update({
+                    url: imagePayload.url,
+                    storagePath: imagePayload.storagePath || null,
+                    sourceType: imagePayload.sourceType,
+                    updatedAt: serverTimestamp()
+                });
+
+                if (oldStoragePath && oldStoragePath !== imagePayload.storagePath) {
+                    await safeDeleteStorageFile(oldStoragePath);
+                }
+
+                closeSwapModal();
+                showToast('تم تبديل صورة السلايد بنجاح');
+            } catch (err) {
+                console.error(err);
+                showToast(err.message || 'تعذر تبديل الصورة', 'error');
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Edit Modal
+        const editModal = document.getElementById('edit-modal');
+        function openEditModal(slide) {
+            document.getElementById('edit-slide-id').value = slide.id;
+            document.getElementById('edit-title-input').value = slide.title || '';
+            document.getElementById('edit-caption-input').value = slide.caption || '';
+            document.getElementById('edit-active-input').checked = slide.active !== false;
+            editModal.classList.add('open');
+        }
+
+        function closeEditModal() {
+            editModal.classList.remove('open');
+        }
+
+        document.getElementById('close-edit-modal').addEventListener('click', closeEditModal);
+        document.getElementById('cancel-edit-btn').addEventListener('click', closeEditModal);
+
+        document.getElementById('edit-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const slideId = document.getElementById('edit-slide-id').value;
+            try {
+                await rtdb.ref(`${SLIDES_PATH}/${slideId}`).update({
+                    title: document.getElementById('edit-title-input').value.trim(),
+                    caption: document.getElementById('edit-caption-input').value.trim(),
+                    active: document.getElementById('edit-active-input').checked,
+                    updatedAt: serverTimestamp()
+                });
+                closeEditModal();
+                showToast('تم تحديث بيانات السلايد');
+            } catch (err) {
+                showToast('تعذر حفظ التعديلات', 'error');
+            }
+        });
+
+        // Slide Operations
+        async function toggleSlideActive(slide) {
+            try {
+                const nextActive = slide.active === false;
+                await rtdb.ref(`${SLIDES_PATH}/${slide.id}`).update({
+                    active: nextActive,
+                    updatedAt: serverTimestamp()
+                });
+                showToast(nextActive ? 'تم إظهار السلايد' : 'تم إخفاء السلايد');
+            } catch (err) {
+                showToast('تعذر تغيير حالة السلايد', 'error');
+            }
+        }
+
+        async function moveSlide(index, delta) {
+            const targetIndex = index + delta;
+            if (targetIndex < 0 || targetIndex >= slides.length) return;
+
+            const current = slides[index];
+            const target = slides[targetIndex];
+
+            const currentOrder = typeof current.order === 'number' ? current.order : index + 1;
+            const targetOrder = typeof target.order === 'number' ? target.order : targetIndex + 1;
+
+            const finalCurrentOrder = currentOrder === targetOrder ? targetIndex + 1 : targetOrder;
+            const finalTargetOrder = currentOrder === targetOrder ? index + 1 : currentOrder;
+
+            const updates = {};
+            updates[`${SLIDES_PATH}/${current.id}/order`] = finalCurrentOrder;
+            updates[`${SLIDES_PATH}/${target.id}/order`] = finalTargetOrder;
+
+            try {
+                await rtdb.ref().update(updates);
+                showToast('تم تحديث ترتيب السلايد');
+            } catch (err) {
+                showToast('تعذر تعديل الترتيب', 'error');
+            }
+        }
+
+        async function deleteSlide(slide) {
+            if (!confirm('هل أنت متأكد من حذف هذا السلايد نهائياً؟')) return;
+            try {
+                await rtdb.ref(`${SLIDES_PATH}/${slide.id}`).remove();
+                await safeDeleteStorageFile(slide.storagePath);
+                showToast('تم حذف السلايد');
+            } catch (err) {
+                showToast('تعذر حذف السلايد', 'error');
+            }
+        }
+
+        // Save Slider Settings
+        document.getElementById('settings-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('settings-save-btn');
+            btn.disabled = true;
+
+            try {
+                const autoPlay = document.getElementById('setting-autoplay').checked;
+                const intervalSeconds = Math.max(1, Number(document.getElementById('setting-interval').value) || 5);
+                const animationSpeed = Math.max(200, Number(document.getElementById('setting-speed').value) || 800);
+
+                await rtdb.ref(SETTINGS_PATH).update({
+                    autoPlay,
+                    interval: intervalSeconds * 1000,
+                    animationSpeed,
+                    updatedAt: serverTimestamp()
+                });
+
+                showToast('تم حفظ إعدادات السلايدر');
+            } catch (err) {
+                showToast('تعذر حفظ الإعدادات', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

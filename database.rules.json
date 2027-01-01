@@ -1,0 +1,13 @@
+{
+  "rules": {
+    "slides": {
+      ".read": true,
+      ".write": "auth != null",
+      ".indexOn": ["order"]
+    },
+    "settings": {
+      ".read": true,
+      ".write": "auth != null"
+    }
+  }
+}
