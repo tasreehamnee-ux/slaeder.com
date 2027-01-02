@@ -50,7 +50,7 @@
                         border-radius: 25px;
                         overflow: hidden;
                         box-shadow: 0 10px 40px rgba(30, 58, 95, 0.25);
-                        background: linear-gradient(135deg, #1e3a5f 0%, #0d7377 100%);
+                        background: var(--gradient-hero);
                     }
 
                     .gallery-slider .slides-container {
@@ -67,7 +67,7 @@
                         height: 100%;
                         opacity: 0;
                         transition: opacity ${this.animationSpeed}ms ease-in-out;
-                        background: linear-gradient(135deg, #1e3a5f 0%, #0d7377 100%);
+                        background: var(--gradient-hero);
                         pointer-events: none;
                     }
 
@@ -106,7 +106,7 @@
                     .gallery-slider .slide-caption h4 {
                         font-size: 0.95rem;
                         font-weight: 700;
-                        color: #e8c96a;
+                        color: var(--accent-gold-light);
                         margin-bottom: 2px;
                     }
 
@@ -127,7 +127,7 @@
                         border: 1px solid rgba(212, 168, 67, 0.4);
                         background: rgba(15, 29, 48, 0.55);
                         backdrop-filter: blur(8px);
-                        color: #e8c96a;
+                        color: var(--accent-gold-light);
                         cursor: pointer;
                         display: flex;
                         align-items: center;
@@ -136,8 +136,8 @@
                     }
 
                     .gallery-slider .slider-nav:hover {
-                        background: #d4a843;
-                        color: #1e3a5f;
+                        background: var(--accent-gold);
+                        color: var(--primary-blue);
                         transform: translateY(-50%) scale(1.08);
                     }
 
@@ -172,8 +172,8 @@
                     }
 
                     .gallery-slider .dot.active {
-                        background: #d4a843;
-                        border-color: #d4a843;
+                        background: var(--accent-gold);
+                        border-color: var(--accent-gold);
                         transform: scale(1.25);
                         box-shadow: 0 0 15px rgba(212,168,67,0.5);
                     }
@@ -188,7 +188,7 @@
                         bottom: 0;
                         left: 0;
                         height: 4px;
-                        background: linear-gradient(90deg, #d4a843, #e8c96a);
+                        background: linear-gradient(90deg, var(--accent-gold), var(--accent-gold-light));
                         transition: width 0.1s linear;
                         z-index: 10;
                         box-shadow: 0 0 10px rgba(212,168,67,0.3);
@@ -201,7 +201,7 @@
                         align-items: center;
                         justify-content: center;
                         height: 100%;
-                        color: #d4a843;
+                        color: var(--accent-gold);
                         font-family: 'Cairo', sans-serif;
                         gap: 15px;
                         text-align: center;
@@ -246,7 +246,7 @@
                         background: rgba(0,0,0,0.45);
                         backdrop-filter: blur(10px);
                         border: 1px solid rgba(212,168,67,0.3);
-                        color: #d4a843;
+                        color: var(--accent-gold);
                         padding: 6px 14px;
                         border-radius: 10px;
                         font-size: 0.85rem;
@@ -752,6 +752,153 @@
                     }
                 }
             }, () => {});
+
+            // Dynamic Theme Colors
+            rtdb.ref(window.THEME_PATH).on('value', (snap) => {
+                if (!snap.exists()) return;
+                const t = snap.val() || {};
+                const root = document.documentElement.style;
+                const primary = String(t.primaryBlue || '#1e3a5f').trim();
+                const secondary = String(t.primaryGreen || '#0d7377').trim();
+                const gold = String(t.accentGold || '#d4a843').trim();
+                const goldLight = String(t.accentGoldLight || '#e8c96a').trim();
+                const bg = String(t.bgCream || '#f5f0e8').trim();
+                const textDark = String(t.textDark || '#1a1a2e').trim();
+
+                root.setProperty('--primary-blue', primary);
+                root.setProperty('--primary-green', secondary);
+                root.setProperty('--accent-gold', gold);
+                root.setProperty('--accent-gold-light', goldLight);
+                root.setProperty('--bg-cream', bg);
+                root.setProperty('--text-dark', textDark);
+                root.setProperty('--gradient-hero', `linear-gradient(135deg, ${primary} 0%, ${secondary} 100%)`);
+                root.setProperty('--gradient-footer', `linear-gradient(135deg, ${primary} 0%, ${secondary} 100%)`);
+            }, () => {});
+
+            // Dynamic Home / Hero Content
+            rtdb.ref(window.HOME_PATH).on('value', (snap) => {
+                if (!snap.exists()) return;
+                const h = snap.val() || {};
+
+                const setText = (id, val) => {
+                    const el = document.getElementById(id);
+                    if (el && val !== undefined && val !== null && String(val).trim() !== '') {
+                        el.textContent = String(val);
+                    }
+                };
+
+                setText('top-work-hours', h.workHours);
+                setText('top-holiday-text', h.holidayText);
+                setText('nav-site-title', h.siteTitle);
+                setText('nav-site-subtitle', h.siteSubtitle);
+                setText('hero-badge-text', h.heroBadge);
+                setText('hero-title-prefix', h.heroTitlePrefix);
+                setText('hero-title-highlight', h.heroTitleHighlight);
+                setText('hero-description', h.heroDescription);
+                setText('footer-copyright', h.footerCopyright);
+                setText('footer-credit', h.footerCredit);
+
+                const pBtn = document.getElementById('hero-primary-btn');
+                const pBtnText = document.getElementById('hero-primary-btn-text');
+                if (pBtn && pBtnText && h.primaryBtnText) {
+                    pBtnText.textContent = h.primaryBtnText;
+                    if (h.primaryBtnUrl) {
+                        const url = sanitizeLink(h.primaryBtnUrl);
+                        pBtn.href = url;
+                        pBtn.target = url.startsWith('#') ? '_self' : '_blank';
+                    }
+                }
+
+                const sBtn = document.getElementById('hero-secondary-btn');
+                const sBtnText = document.getElementById('hero-secondary-btn-text');
+                if (sBtn && sBtnText && h.secondaryBtnText) {
+                    sBtnText.textContent = h.secondaryBtnText;
+                    if (h.secondaryBtnUrl) {
+                        const url = sanitizeLink(h.secondaryBtnUrl);
+                        sBtn.href = url;
+                        sBtn.target = url.startsWith('#') ? '_self' : '_blank';
+                    }
+                }
+            }, () => {});
+
+            // Dynamic Services Section
+            let servicesManaged = false;
+            let latestServices = null;
+
+            function renderServices() {
+                const section = document.getElementById('services');
+                const grid = document.getElementById('services-grid');
+                if (!grid || (!servicesManaged && (!latestServices || latestServices.length === 0))) return;
+
+                grid.innerHTML = '';
+                if (!latestServices || latestServices.length === 0) {
+                    if (section) section.style.display = 'none';
+                    return;
+                }
+                if (section) section.style.display = '';
+
+                latestServices.forEach((srv) => {
+                    const hasUrl = Boolean(srv.url && String(srv.url).trim());
+                    const card = document.createElement(hasUrl ? 'a' : 'div');
+                    card.className = 'service-card';
+                    if (hasUrl) {
+                        const href = sanitizeLink(srv.url);
+                        card.href = href;
+                        card.target = href.startsWith('#') ? '_self' : '_blank';
+                        if (card.target === '_blank') card.rel = 'noopener noreferrer';
+                    }
+
+                    const info = document.createElement('div');
+                    info.className = 'service-info';
+
+                    const arrow = document.createElement('i');
+                    arrow.className = 'fas fa-chevron-left';
+                    info.appendChild(arrow);
+
+                    const textWrap = document.createElement('div');
+                    const titleEl = document.createElement('span');
+                    titleEl.style.display = 'block';
+                    titleEl.textContent = srv.title || 'خدمة';
+                    textWrap.appendChild(titleEl);
+
+                    if (srv.desc) {
+                        const descEl = document.createElement('small');
+                        descEl.style.display = 'block';
+                        descEl.style.color = 'var(--text-muted)';
+                        descEl.style.fontSize = '0.8rem';
+                        descEl.style.marginTop = '4px';
+                        descEl.textContent = srv.desc;
+                        textWrap.appendChild(descEl);
+                    }
+                    info.appendChild(textWrap);
+
+                    const iconWrap = document.createElement('div');
+                    iconWrap.className = 'service-icon';
+                    const iconEl = document.createElement('i');
+                    iconEl.className = srv.icon || 'fas fa-cog';
+                    iconWrap.appendChild(iconEl);
+
+                    card.append(info, iconWrap);
+                    grid.appendChild(card);
+                });
+            }
+
+            rtdb.ref(window.META_PATH).on('value', (snap) => {
+                const val = snap.val() || {};
+                servicesManaged = Boolean(val.servicesInitialized);
+                renderServices();
+            }, () => {});
+
+            rtdb.ref(window.SERVICES_PATH).orderByChild('order').on('value', (snap) => {
+                const items = [];
+                snap.forEach((child) => {
+                    const d = child.val();
+                    if (d && d.title) items.push({ id: child.key, ...d });
+                });
+                items.sort((a, b) => (a.order || 0) - (b.order || 0));
+                latestServices = items;
+                renderServices();
+            }, () => {});
         }
 
         document.addEventListener('DOMContentLoaded', () => {
@@ -828,7 +975,7 @@
         @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-3px); } }
 
         .navbar {
-            background: linear-gradient(135deg, rgba(30, 58, 95, 0.95) 0%, rgba(13, 115, 119, 0.95) 50%, rgba(20, 145, 155, 0.95) 100%);
+            background: var(--gradient-hero);
             backdrop-filter: blur(10px);
             padding: 0;
             position: sticky;
@@ -850,7 +997,7 @@
         .logo-section { display: flex; align-items: center; gap: 12px; padding: 15px 0; }
         .logo-icon {
             width: 45px; height: 45px;
-            background: linear-gradient(135deg, #d4a843 0%, #e8c96a 100%);
+            background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-gold-light) 100%);
             border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
             color: var(--primary-blue);
@@ -884,7 +1031,7 @@
             position: absolute;
             bottom: 0; left: 0; right: 0;
             height: 3px;
-            background: linear-gradient(90deg, transparent, #d4a843, transparent);
+            background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
             transform: scaleX(0);
             transition: transform 0.3s ease;
         }
@@ -1057,7 +1204,7 @@
         .btn:hover::before { left: 100%; }
 
         .btn-primary {
-            background: linear-gradient(135deg, #d4a843 0%, #e8c96a 100%);
+            background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-gold-light) 100%);
             color: var(--primary-blue);
             box-shadow: 0 10px 30px rgba(212, 168, 67, 0.4);
         }
@@ -1130,7 +1277,7 @@
 
         .section-title {
             font-size: 2.2rem; font-weight: 800;
-            background: linear-gradient(135deg, #1e3a5f, #0d7377, #d4a843);
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-green), var(--accent-gold));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
@@ -1205,7 +1352,7 @@
 
         .dept-icon {
             width: 55px; height: 55px;
-            background: linear-gradient(135deg, #1e3a5f, #0d7377);
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-green));
             border-radius: 14px;
             display: flex; align-items: center; justify-content: center;
             color: white;
@@ -1216,7 +1363,7 @@
         }
 
         .dept-card:hover .dept-icon {
-            background: linear-gradient(135deg, #d4a843, #e8c96a);
+            background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-light));
             color: var(--primary-blue);
             transform: rotate(-5deg) scale(1.15);
         }
@@ -1226,7 +1373,7 @@
 
         .dept-line {
             width: 40px; height: 3px;
-            background: linear-gradient(90deg, #d4a843, #e8c96a);
+            background: linear-gradient(90deg, var(--accent-gold), var(--accent-gold-light));
             margin: 20px auto 0 auto;
             border-radius: 2px;
             transition: all 0.3s ease;
@@ -1278,7 +1425,7 @@
         .service-card:hover .service-icon { color: var(--primary-green); transform: scale(1.15) rotate(15deg); }
 
         .contact-section {
-            background: linear-gradient(135deg, rgba(30, 58, 95, 0.95) 0%, rgba(13, 115, 119, 0.95) 50%, rgba(20, 145, 155, 0.95) 100%);
+            background: var(--gradient-hero);
             border-radius: 30px;
             padding: 60px;
             display: grid;
@@ -1325,7 +1472,7 @@
 
         .contact-item-icon {
             width: 45px; height: 45px;
-            background: linear-gradient(135deg, #d4a843, #e8c96a);
+            background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-light));
             border-radius: 12px;
             display: flex; align-items: center; justify-content: center;
             color: var(--primary-blue);
@@ -1341,7 +1488,7 @@
         .contact-item-info a:hover { color: var(--accent-gold-light); }
 
         .footer {
-            background: linear-gradient(135deg, #1e3a5f 0%, #0d7377 100%);
+            background: var(--gradient-footer);
             color: white;
             padding: 50px 20px 20px;
             text-align: center;
@@ -1419,8 +1566,8 @@
     <!-- Top Bar -->
     <div class="top-bar">
         <div class="container">
-            <span><i class="fas fa-clock"></i> ساعات العمل: السبت - الخميس من 8:00 صباحاً إلى 3:00 مساءً</span>
-            <span><i class="fas fa-calendar"></i> يوم الجمعة والعطل الرسمية: مغلق</span>
+            <span><i class="fas fa-clock"></i> <span id="top-work-hours">ساعات العمل: السبت - الخميس من 8:00 صباحاً إلى 3:00 مساءً</span></span>
+            <span><i class="fas fa-calendar"></i> <span id="top-holiday-text">يوم الجمعة والعطل الرسمية: مغلق</span></span>
         </div>
     </div>
 
@@ -1433,16 +1580,16 @@
                     <i class="fas fa-shield-alt"></i>
                 </div>
                 <div class="logo-text">
-                    <h1>قسم التصاريح الأمنية</h1>
-                    <span>وزارة الشباب والرياضة</span>
+                    <h1 id="nav-site-title">قسم التصاريح الأمنية</h1>
+                    <span id="nav-site-subtitle">وزارة الشباب والرياضة</span>
                 </div>
             </div>
             <ul class="nav-menu">
                 <li class="nav-item">
-                    <a href="#home" class="nav-link"><i class="fas fa-home" style="font-size:0.85rem;"></i> الرئيسية</a>
+                    <a href="#home" target="_self" class="nav-link"><i class="fas fa-home" style="font-size:0.85rem;"></i> الرئيسية</a>
                 </li>
                 <li class="nav-item">
-                    <a href="#services" class="nav-link"><i class="fas fa-cog" style="font-size:0.85rem;"></i> الخدمات</a>
+                    <a href="#services" target="_self" class="nav-link"><i class="fas fa-cog" style="font-size:0.85rem;"></i> الخدمات</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link">
@@ -1527,7 +1674,7 @@
                     </div>
                 </li>
                 <li class="nav-item">
-                    <a href="#contact" class="nav-link"><i class="fas fa-phone" style="font-size:0.85rem;"></i> التواصل</a>
+                    <a href="#contact" target="_self" class="nav-link"><i class="fas fa-phone" style="font-size:0.85rem;"></i> التواصل</a>
                 </li>
             </ul>
             <div class="mobile-toggle">
@@ -1541,19 +1688,70 @@
         <div class="hero-content">
             <div class="hero-badge">
                 <i class="fas fa-shield-alt"></i>
-                <span>خدمة آمنة وموثوقة</span>
+                <span id="hero-badge-text">خدمة آمنة وموثوقة</span>
             </div>
-            <h2>قسم <span class="highlight">التصاريح الأمنية</span></h2>
-            <p>نوفر خدمات تصاريح أمنية متطورة وآمنة لكافة الفعاليات والمناسبات الرياضية والشبابية</p>
+            <h2><span id="hero-title-prefix">قسم</span> <span class="highlight" id="hero-title-highlight">التصاريح الأمنية</span></h2>
+            <p id="hero-description">نوفر خدمات تصاريح أمنية متطورة وآمنة لكافة الفعاليات والمناسبات الرياضية والشبابية</p>
             <div class="hero-buttons">
-                <a href="#services" class="btn btn-primary">
+                <a href="#services" target="_self" id="hero-primary-btn" class="btn btn-primary">
                     <i class="fas fa-arrow-down"></i>
-                    تعرف على الخدمات
+                    <span id="hero-primary-btn-text">تعرف على الخدمات</span>
                 </a>
-                <a href="#contact" class="btn btn-outline">
+                <a href="#contact" target="_self" id="hero-secondary-btn" class="btn btn-outline">
                     <i class="fas fa-phone"></i>
-                    تواصل معنا
+                    <span id="hero-secondary-btn-text">تواصل معنا</span>
                 </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section class="section" id="services" style="padding: 50px 20px;">
+        <div class="section-header" style="margin-bottom: 35px;">
+            <span class="section-tag">ما نقدمه</span>
+            <h2 class="section-title">خدماتنا</h2>
+            <p class="section-desc">مجموعة متكاملة من الخدمات الأمنية والتنظيمية لتسهيل الإجراءات</p>
+        </div>
+        <div class="services-grid" id="services-grid">
+            <div class="service-card">
+                <div class="service-info">
+                    <i class="fas fa-chevron-left"></i>
+                    <div>
+                        <span style="display:block;">إصدار التصاريح الأمنية</span>
+                        <small style="display:block; color:var(--text-muted); font-size:0.8rem; margin-top:4px;">معالجة وإصدار تصاريح الفعاليات والمناسبات الرياضية</small>
+                    </div>
+                </div>
+                <div class="service-icon"><i class="fas fa-file-signature"></i></div>
+            </div>
+            <div class="service-card">
+                <div class="service-info">
+                    <i class="fas fa-chevron-left"></i>
+                    <div>
+                        <span style="display:block;">تصاريح دخول الاتحادات والمنشآت</span>
+                        <small style="display:block; color:var(--text-muted); font-size:0.8rem; margin-top:4px;">تنظيم دخول الوفود والاتحادات الرياضية</small>
+                    </div>
+                </div>
+                <div class="service-icon"><i class="fas fa-door-open"></i></div>
+            </div>
+            <div class="service-card">
+                <div class="service-info">
+                    <i class="fas fa-chevron-left"></i>
+                    <div>
+                        <span style="display:block;">إصدار الهويات الأمنية</span>
+                        <small style="display:block; color:var(--text-muted); font-size:0.8rem; margin-top:4px;">منح وتجديد الهويات الخاصة بالمنتسبين</small>
+                    </div>
+                </div>
+                <div class="service-icon"><i class="fas fa-id-card"></i></div>
+            </div>
+            <div class="service-card">
+                <div class="service-info">
+                    <i class="fas fa-chevron-left"></i>
+                    <div>
+                        <span style="display:block;">تخويل العجلات والمواد</span>
+                        <small style="display:block; color:var(--text-muted); font-size:0.8rem; margin-top:4px;">منح تخاويل العجلات وإدخال وإخراج المواد</small>
+                    </div>
+                </div>
+                <div class="service-icon"><i class="fas fa-car"></i></div>
             </div>
         </div>
     </section>
@@ -1673,10 +1871,10 @@
     <!-- Footer -->
     <footer class="footer">
         <div class="footer-content">
-            <p>© 2026 قسم التصاريح الأمنية - وزارة الشباب والرياضة</p>
+            <p id="footer-copyright">© 2026 قسم التصاريح الأمنية - وزارة الشباب والرياضة</p>
             <p>جميع الحقوق محفوظة</p>
             <div class="footer-bottom">
-                <p>تم تطويره بواسطة فريق التطوير</p>
+                <p id="footer-credit">تصميم وبرمجة م.م رنا علي ذويب - م . وحدة المتابعة في المثنى -قسم التصاريح الامنية</p>
             </div>
         </div>
     </footer>

@@ -16,8 +16,11 @@ if (!firebase.apps.length) {
 window.SLIDES_PATH = "slides";
 window.FORMS_PATH = "forms";
 window.DEPTS_PATH = "departments";
+window.SERVICES_PATH = "services";
 window.SETTINGS_PATH = "settings/slider";
 window.CONTACT_PATH = "settings/contact";
+window.HOME_PATH = "settings/home";
+window.THEME_PATH = "settings/theme";
 window.META_PATH = "settings/meta";
 window.rtdb = firebase.database();
 window.fbAuth = firebase.auth();

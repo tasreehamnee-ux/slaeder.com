@@ -826,6 +826,75 @@
             gap: 6px;
             flex-wrap: wrap;
         }
+
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .color-field {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            background: #fafbfd;
+        }
+
+        .color-field input[type="color"] {
+            width: 44px;
+            height: 44px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            background: transparent;
+            padding: 0;
+        }
+
+        .color-presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .preset-btn {
+            font-family: 'Cairo', sans-serif;
+            border: 1.5px solid #dbe2ea;
+            background: white;
+            border-radius: 999px;
+            padding: 7px 14px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .preset-btn:hover {
+            border-color: var(--accent-gold);
+            transform: translateY(-1px);
+        }
+
+        .preset-swatch {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: inline-block;
+            border: 1px solid rgba(0,0,0,0.15);
+        }
+
+        .theme-live-preview {
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 18px;
+            border: 1px solid #e2e8f0;
+        }
     </style>
 </head>
 <body>
@@ -915,6 +984,19 @@
                 <i class="fas fa-sitemap"></i>
                 <span>الشعب</span>
                 <span class="tab-count" id="tab-depts-count">0</span>
+            </button>
+            <button type="button" class="main-tab-btn" data-panel="panel-services">
+                <i class="fas fa-cogs"></i>
+                <span>خدماتنا</span>
+                <span class="tab-count" id="tab-services-count">0</span>
+            </button>
+            <button type="button" class="main-tab-btn" data-panel="panel-home">
+                <i class="fas fa-home"></i>
+                <span>الرئيسية</span>
+            </button>
+            <button type="button" class="main-tab-btn" data-panel="panel-theme">
+                <i class="fas fa-palette"></i>
+                <span>الألوان</span>
             </button>
             <button type="button" class="main-tab-btn" data-panel="panel-contact">
                 <i class="fas fa-address-book"></i>
@@ -1199,6 +1281,238 @@
                 </form>
             </section>
         </div>
+
+        <!-- Services Management Panel -->
+        <div id="panel-services" style="display:none;">
+            <div class="grid-2">
+                <section class="card">
+                    <div class="card-title">
+                        <span><i class="fas fa-plus-circle"></i> إضافة خدمة جديدة</span>
+                    </div>
+                    <form id="add-service-form">
+                        <div class="form-group">
+                            <label class="form-label" for="service-title-input">اسم الخدمة</label>
+                            <input type="text" id="service-title-input" class="form-control" placeholder="مثال: إصدار التصاريح الأمنية" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="service-desc-input">وصف مختصر (اختياري)</label>
+                            <input type="text" id="service-desc-input" class="form-control" placeholder="مثال: معالجة وإصدار تصاريح الفعاليات">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="service-url-input">رابط الخدمة (اختياري)</label>
+                            <input type="url" id="service-url-input" class="form-control" placeholder="https://example.com (اتركه فارغاً بدون رابط)">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="service-icon-select">الأيقونة</label>
+                            <select id="service-icon-select" class="form-control">
+                                <option value="fas fa-file-signature">تصاريح / توقيع</option>
+                                <option value="fas fa-door-open">دخول / بوابة</option>
+                                <option value="fas fa-id-card">هوية أمنية</option>
+                                <option value="fas fa-car">عجلات / نقل</option>
+                                <option value="fas fa-shield-alt">أمن وسلامة</option>
+                                <option value="fas fa-building">منشآت</option>
+                                <option value="fas fa-laptop-code">خدمات رقمية</option>
+                                <option value="fas fa-cog">خدمة عامة</option>
+                            </select>
+                        </div>
+                        <button type="submit" id="add-service-submit-btn" class="btn btn-gold" style="width:100%; margin-top:8px;">
+                            <i class="fas fa-save"></i> إضافة الخدمة للموقع
+                        </button>
+                    </form>
+                </section>
+
+                <section class="card">
+                    <div class="card-title">
+                        <span><i class="fas fa-cogs"></i> الخدمات الحالية (<span id="services-count">0</span>)</span>
+                        <button type="button" id="restore-services-btn" class="btn btn-soft btn-sm">
+                            <i class="fas fa-undo"></i> استعادة الافتراضية
+                        </button>
+                    </div>
+                    <div id="services-list" class="items-list">
+                        <div class="empty-list">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>جاري تحميل الخدمات...</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- Home / Hero Panel -->
+        <div id="panel-home" style="display:none;">
+            <section class="card" style="max-width:780px;">
+                <div class="card-title">
+                    <span><i class="fas fa-home"></i> تعديل نصوص الرئيسية والشريط العلوي والتذييل</span>
+                    <button type="button" id="restore-home-btn" class="btn btn-soft btn-sm">
+                        <i class="fas fa-undo"></i> استعادة النصوص الافتراضية
+                    </button>
+                </div>
+                <form id="home-form">
+                    <div class="grid-2" style="gap:14px;">
+                        <div class="form-group">
+                            <label class="form-label" for="home-site-title">اسم القسم في الشريط العلوي</label>
+                            <input type="text" id="home-site-title" class="form-control" value="قسم التصاريح الأمنية">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="home-site-subtitle">الجهة / الوزارة</label>
+                            <input type="text" id="home-site-subtitle" class="form-control" value="وزارة الشباب والرياضة">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="home-work-hours">ساعات العمل (أعلى الصفحة)</label>
+                            <input type="text" id="home-work-hours" class="form-control" value="ساعات العمل: السبت - الخميس من 8:00 صباحاً إلى 3:00 مساءً">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="home-holiday-text">العطل الرسمية (أعلى الصفحة)</label>
+                            <input type="text" id="home-holiday-text" class="form-control" value="يوم الجمعة والعطل الرسمية: مغلق">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="home-hero-badge">الشارة الترحيبية</label>
+                            <input type="text" id="home-hero-badge" class="form-control" value="خدمة آمنة وموثوقة">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="home-title-prefix">بداية العنوان الرئيسي</label>
+                            <input type="text" id="home-title-prefix" class="form-control" value="قسم">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="home-title-highlight">العنوان المميز (الذهبي)</label>
+                        <input type="text" id="home-title-highlight" class="form-control" value="التصاريح الأمنية">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="home-description">النص الترحيبي في الرئيسية</label>
+                        <textarea id="home-description" class="form-control" rows="3">نوفر خدمات تصاريح أمنية متطورة وآمنة لكافة الفعاليات والمناسبات الرياضية والشبابية</textarea>
+                    </div>
+
+                    <div class="grid-2" style="gap:14px;">
+                        <div class="form-group">
+                            <label class="form-label" for="home-primary-btn-text">نص الزر الأول</label>
+                            <input type="text" id="home-primary-btn-text" class="form-control" value="تعرف على الخدمات">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="home-primary-btn-url">رابط الزر الأول</label>
+                            <input type="text" id="home-primary-btn-url" class="form-control" dir="ltr" value="#services">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="home-secondary-btn-text">نص الزر الثاني</label>
+                            <input type="text" id="home-secondary-btn-text" class="form-control" value="تواصل معنا">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="home-secondary-btn-url">رابط الزر الثاني</label>
+                            <input type="text" id="home-secondary-btn-url" class="form-control" dir="ltr" value="#contact">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="home-footer-copyright">حقوق النشر أسفل الصفحة</label>
+                            <input type="text" id="home-footer-copyright" class="form-control" value="© 2026 قسم التصاريح الأمنية - وزارة الشباب والرياضة">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="home-footer-credit">سطر التصميم والبرمجة أسفل الصفحة</label>
+                            <input type="text" id="home-footer-credit" class="form-control" value="تصميم وبرمجة م.م رنا علي ذويب - م . وحدة المتابعة في المثنى -قسم التصاريح الامنية">
+                        </div>
+                    </div>
+
+                    <button type="submit" id="home-save-btn" class="btn btn-gold" style="width:100%;">
+                        <i class="fas fa-save"></i> حفظ تغييرات الرئيسية
+                    </button>
+                </form>
+            </section>
+        </div>
+
+        <!-- Theme / Colors Panel -->
+        <div id="panel-theme" style="display:none;">
+            <section class="card" style="max-width:850px;">
+                <div class="card-title">
+                    <span><i class="fas fa-palette"></i> التحكم بألوان الموقع</span>
+                    <button type="button" id="restore-theme-btn" class="btn btn-soft btn-sm">
+                        <i class="fas fa-undo"></i> الألوان الافتراضية
+                    </button>
+                </div>
+
+                <div class="form-label" style="margin-bottom:8px;">قوالب ألوان جاهزة (اضغط للمعاينة الفورية):</div>
+                <div class="color-presets" id="theme-presets">
+                    <button type="button" class="preset-btn" data-preset="classic">
+                        <span class="preset-swatch" style="background:linear-gradient(135deg,#1e3a5f,#0d7377);"></span>
+                        الكلاسيكي (كحلي وذهبي)
+                    </button>
+                    <button type="button" class="preset-btn" data-preset="emerald">
+                        <span class="preset-swatch" style="background:linear-gradient(135deg,#064e3b,#047857);"></span>
+                        الأخضر الملكي
+                    </button>
+                    <button type="button" class="preset-btn" data-preset="royalBlue">
+                        <span class="preset-swatch" style="background:linear-gradient(135deg,#1e40af,#0284c7);"></span>
+                        الأزرق العصري
+                    </button>
+                    <button type="button" class="preset-btn" data-preset="burgundy">
+                        <span class="preset-swatch" style="background:linear-gradient(135deg,#581c2c,#881337);"></span>
+                        العنابي الفاخر
+                    </button>
+                    <button type="button" class="preset-btn" data-preset="slate">
+                        <span class="preset-swatch" style="background:linear-gradient(135deg,#0f172a,#334155);"></span>
+                        الداكن الرسمي
+                    </button>
+                </div>
+
+                <form id="theme-form">
+                    <div class="color-grid">
+                        <div class="color-field">
+                            <input type="color" id="theme-primary-blue" value="#1e3a5f">
+                            <div>
+                                <div class="form-label" style="margin:0;">اللون الأساسي (التدرج 1)</div>
+                                <small id="val-primary-blue" dir="ltr">#1e3a5f</small>
+                            </div>
+                        </div>
+                        <div class="color-field">
+                            <input type="color" id="theme-primary-green" value="#0d7377">
+                            <div>
+                                <div class="form-label" style="margin:0;">اللون الثانوي (التدرج 2)</div>
+                                <small id="val-primary-green" dir="ltr">#0d7377</small>
+                            </div>
+                        </div>
+                        <div class="color-field">
+                            <input type="color" id="theme-accent-gold" value="#d4a843">
+                            <div>
+                                <div class="form-label" style="margin:0;">لون التمييز والأزرار</div>
+                                <small id="val-accent-gold" dir="ltr">#d4a843</small>
+                            </div>
+                        </div>
+                        <div class="color-field">
+                            <input type="color" id="theme-accent-gold-light" value="#e8c96a">
+                            <div>
+                                <div class="form-label" style="margin:0;">لون التمييز الفاتح</div>
+                                <small id="val-accent-gold-light" dir="ltr">#e8c96a</small>
+                            </div>
+                        </div>
+                        <div class="color-field">
+                            <input type="color" id="theme-bg-cream" value="#f5f0e8">
+                            <div>
+                                <div class="form-label" style="margin:0;">خلفية الصفحة</div>
+                                <small id="val-bg-cream" dir="ltr">#f5f0e8</small>
+                            </div>
+                        </div>
+                        <div class="color-field">
+                            <input type="color" id="theme-text-dark" value="#1a1a2e">
+                            <div>
+                                <div class="form-label" style="margin:0;">لون النصوص الرئيسية</div>
+                                <small id="val-text-dark" dir="ltr">#1a1a2e</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="theme-live-preview" id="theme-preview-box">
+                        <div id="theme-preview-hero" style="border-radius:12px; padding:18px; color:white; text-align:center;">
+                            <div id="theme-preview-badge" style="display:inline-block; padding:4px 12px; border-radius:999px; font-size:0.8rem; margin-bottom:8px; border:1px solid currentColor;">معاينة الهوية اللونية</div>
+                            <h3 style="margin-bottom:6px;">قسم <span id="theme-preview-highlight">التصاريح الأمنية</span></h3>
+                            <span id="theme-preview-btn" style="display:inline-block; padding:6px 16px; border-radius:8px; font-weight:700; font-size:0.85rem;">زر تجريبي</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="theme-save-btn" class="btn btn-gold" style="width:100%;">
+                        <i class="fas fa-save"></i> حفظ وتطبيق الألوان على الموقع
+                    </button>
+                </form>
+            </section>
+        </div>
     </main>
 
     <!-- Replace Image Modal -->
@@ -1394,6 +1708,48 @@
         </div>
     </div>
 
+    <!-- Edit Service Modal -->
+    <div id="edit-service-modal" class="modal-backdrop">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-edit" style="color:var(--accent-gold);"></i> تعديل الخدمة</h3>
+                <button type="button" class="close-btn" id="close-edit-service-modal">&times;</button>
+            </div>
+            <form id="edit-service-form">
+                <input type="hidden" id="edit-service-id">
+                <div class="form-group">
+                    <label class="form-label" for="edit-service-title">اسم الخدمة</label>
+                    <input type="text" id="edit-service-title" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="edit-service-desc">وصف مختصر (اختياري)</label>
+                    <input type="text" id="edit-service-desc" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="edit-service-url">رابط الخدمة (اختياري)</label>
+                    <input type="url" id="edit-service-url" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="edit-service-icon">الأيقونة</label>
+                    <select id="edit-service-icon" class="form-control">
+                        <option value="fas fa-file-signature">تصاريح / توقيع</option>
+                        <option value="fas fa-door-open">دخول / بوابة</option>
+                        <option value="fas fa-id-card">هوية أمنية</option>
+                        <option value="fas fa-car">عجلات / نقل</option>
+                        <option value="fas fa-shield-alt">أمن وسلامة</option>
+                        <option value="fas fa-building">منشآت</option>
+                        <option value="fas fa-laptop-code">خدمات رقمية</option>
+                        <option value="fas fa-cog">خدمة عامة</option>
+                    </select>
+                </div>
+                <div style="display:flex; gap:10px; margin-top:14px;">
+                    <button type="submit" class="btn btn-primary" style="flex:1;"><i class="fas fa-save"></i> حفظ</button>
+                    <button type="button" class="btn btn-soft" id="cancel-edit-service-btn">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div id="toast-container" class="toast-container"></div>
 
     <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-app-compat.js"></script>
@@ -1409,10 +1765,45 @@
         const SLIDES_PATH = window.SLIDES_PATH;
         const FORMS_PATH = window.FORMS_PATH;
         const DEPTS_PATH = window.DEPTS_PATH;
+        const SERVICES_PATH = window.SERVICES_PATH;
         const SETTINGS_PATH = window.SETTINGS_PATH;
         const CONTACT_PATH = window.CONTACT_PATH;
+        const HOME_PATH = window.HOME_PATH;
+        const THEME_PATH = window.THEME_PATH;
         const META_PATH = window.META_PATH;
         const serverTimestamp = () => firebase.database.ServerValue.TIMESTAMP;
+
+        const DEFAULT_SERVICES = [
+            { title: 'إصدار التصاريح الأمنية', desc: 'معالجة وإصدار تصاريح الفعاليات والمناسبات الرياضية', url: '', icon: 'fas fa-file-signature', order: 1 },
+            { title: 'تصاريح دخول الاتحادات والمنشآت', desc: 'تنظيم دخول الوفود والاتحادات الرياضية', url: '', icon: 'fas fa-door-open', order: 2 },
+            { title: 'إصدار الهويات الأمنية', desc: 'منح وتجديد الهويات الخاصة بالمنتسبين', url: '', icon: 'fas fa-id-card', order: 3 },
+            { title: 'تخويل العجلات والمواد', desc: 'منح تخاويل العجلات وإدخال وإخراج المواد', url: '', icon: 'fas fa-car', order: 4 }
+        ];
+
+        const DEFAULT_HOME = {
+            siteTitle: 'قسم التصاريح الأمنية',
+            siteSubtitle: 'وزارة الشباب والرياضة',
+            workHours: 'ساعات العمل: السبت - الخميس من 8:00 صباحاً إلى 3:00 مساءً',
+            holidayText: 'يوم الجمعة والعطل الرسمية: مغلق',
+            heroBadge: 'خدمة آمنة وموثوقة',
+            heroTitlePrefix: 'قسم',
+            heroTitleHighlight: 'التصاريح الأمنية',
+            heroDescription: 'نوفر خدمات تصاريح أمنية متطورة وآمنة لكافة الفعاليات والمناسبات الرياضية والشبابية',
+            primaryBtnText: 'تعرف على الخدمات',
+            primaryBtnUrl: '#services',
+            secondaryBtnText: 'تواصل معنا',
+            secondaryBtnUrl: '#contact',
+            footerCopyright: '© 2026 قسم التصاريح الأمنية - وزارة الشباب والرياضة',
+            footerCredit: 'تصميم وبرمجة م.م رنا علي ذويب - م . وحدة المتابعة في المثنى -قسم التصاريح الامنية'
+        };
+
+        const THEME_PRESETS = {
+            classic: { primaryBlue: '#1e3a5f', primaryGreen: '#0d7377', accentGold: '#d4a843', accentGoldLight: '#e8c96a', bgCream: '#f5f0e8', textDark: '#1a1a2e' },
+            emerald: { primaryBlue: '#064e3b', primaryGreen: '#047857', accentGold: '#d97706', accentGoldLight: '#fbbf24', bgCream: '#f0fdf4', textDark: '#062e23' },
+            royalBlue: { primaryBlue: '#1e3a8a', primaryGreen: '#0284c7', accentGold: '#f59e0b', accentGoldLight: '#fcd34d', bgCream: '#eff6ff', textDark: '#0f172a' },
+            burgundy: { primaryBlue: '#581c2c', primaryGreen: '#881337', accentGold: '#d4a843', accentGoldLight: '#f3d17a', bgCream: '#fdf6f6', textDark: '#2b0d15' },
+            slate: { primaryBlue: '#0f172a', primaryGreen: '#334155', accentGold: '#eab308', accentGoldLight: '#fde047', bgCream: '#f1f5f9', textDark: '#0f172a' }
+        };
 
         const DEFAULT_FORMS = [
             { title: 'استمارة التصريح الأمني', url: 'https://tasreehamnee-ux.github.io/tasreeh.com/', desc: 'تحميل الاستمارة', icon: 'fas fa-file-signature', featured: true, order: 1 },
@@ -1436,9 +1827,11 @@
         let slides = [];
         let forms = [];
         let depts = [];
+        let services = [];
         let slidesRefListener = null;
         let formsRefListener = null;
         let deptsRefListener = null;
+        let servicesRefListener = null;
         let addMode = 'file';
         let addSelectedFile = null;
         let swapMode = 'file';
@@ -1677,7 +2070,7 @@
                 document.querySelectorAll('#dashboard-tabs .main-tab-btn').forEach((b) => b.classList.remove('active'));
                 btn.classList.add('active');
                 const target = btn.dataset.panel;
-                ['panel-slides', 'panel-forms', 'panel-depts', 'panel-contact'].forEach((id) => {
+                ['panel-slides', 'panel-forms', 'panel-depts', 'panel-services', 'panel-home', 'panel-theme', 'panel-contact'].forEach((id) => {
                     document.getElementById(id).style.display = id === target ? 'block' : 'none';
                 });
             });
@@ -1696,6 +2089,10 @@
             if (deptsRefListener) {
                 deptsRefListener.off();
                 deptsRefListener = null;
+            }
+            if (servicesRefListener) {
+                servicesRefListener.off();
+                servicesRefListener = null;
             }
         }
 
@@ -1731,6 +2128,20 @@
                     }
                     await rtdb.ref(META_PATH).update({ deptsInitialized: true });
                 }
+
+                if (!meta.servicesInitialized) {
+                    const srvSnap = await rtdb.ref(SERVICES_PATH).get();
+                    if (!srvSnap.exists()) {
+                        for (const item of DEFAULT_SERVICES) {
+                            await rtdb.ref(SERVICES_PATH).push().set({
+                                ...item,
+                                createdAt: serverTimestamp(),
+                                updatedAt: serverTimestamp()
+                            });
+                        }
+                    }
+                    await rtdb.ref(META_PATH).update({ servicesInitialized: true });
+                }
             } catch (err) {
                 console.warn('Auto-seed skipped:', err);
             }
@@ -1764,6 +2175,30 @@
                 }
             } catch (err) {
                 console.warn('Contact load skipped:', err);
+            }
+
+            // Load Home Content
+            try {
+                const homeSnap = await rtdb.ref(HOME_PATH).get();
+                if (homeSnap.exists()) {
+                    fillHomeForm({ ...DEFAULT_HOME, ...(homeSnap.val() || {}) });
+                } else {
+                    fillHomeForm(DEFAULT_HOME);
+                }
+            } catch (err) {
+                console.warn('Home load skipped:', err);
+            }
+
+            // Load Theme Colors
+            try {
+                const themeSnap = await rtdb.ref(THEME_PATH).get();
+                if (themeSnap.exists()) {
+                    fillThemeForm({ ...THEME_PRESETS.classic, ...(themeSnap.val() || {}) });
+                } else {
+                    fillThemeForm(THEME_PRESETS.classic);
+                }
+            } catch (err) {
+                console.warn('Theme load skipped:', err);
             }
 
             await seedDefaultsIfNeeded();
@@ -1824,6 +2259,26 @@
                 renderDeptsList();
             }, (error) => {
                 console.error('Departments read error:', error);
+            });
+
+            // Listen to Services
+            servicesRefListener = rtdb.ref(SERVICES_PATH).orderByChild('order');
+            servicesRefListener.on('value', (snapshot) => {
+                services = [];
+                snapshot.forEach((childSnap) => {
+                    const data = childSnap.val();
+                    if (data) {
+                        services.push({ id: childSnap.key, ...data });
+                    }
+                });
+                services.sort((a, b) => (a.order || 0) - (b.order || 0));
+                document.getElementById('services-count').textContent = String(services.length);
+                document.getElementById('tab-services-count').textContent = String(services.length);
+                renderServicesList();
+            }, (error) => {
+                console.error('Services read error:', error);
+                firestoreWarning.textContent = 'تأكد من تحديث قواعد Realtime Database (database.rules.json) لتفعيل صلاحية قسم خدماتنا.';
+                firestoreWarning.style.display = 'flex';
             });
         }
 
@@ -2682,6 +3137,310 @@
                 showToast('تعذر حفظ بيانات التواصل', 'error');
             } finally {
                 btn.disabled = false;
+            }
+        });
+
+        // ======================== SERVICES MANAGEMENT ========================
+        function renderServicesList() {
+            const listEl = document.getElementById('services-list');
+            listEl.innerHTML = '';
+
+            if (services.length === 0) {
+                listEl.innerHTML = `
+                    <div class="empty-list">
+                        <i class="fas fa-cogs"></i>
+                        <h3>لا توجد خدمات مضافة</h3>
+                        <p>أضف خدمة جديدة أو اضغط "استعادة الافتراضية".</p>
+                    </div>
+                `;
+                return;
+            }
+
+            services.forEach((srv, index) => {
+                const row = document.createElement('div');
+                row.className = 'item-row';
+
+                const info = document.createElement('div');
+                info.className = 'item-info';
+
+                const iconBox = document.createElement('div');
+                iconBox.className = 'item-icon-box';
+                const icon = document.createElement('i');
+                icon.className = srv.icon || 'fas fa-cog';
+                iconBox.appendChild(icon);
+
+                const text = document.createElement('div');
+                text.className = 'item-text';
+                const titleEl = document.createElement('h4');
+                titleEl.textContent = `${index + 1}. ${srv.title}`;
+                const subEl = document.createElement('div');
+                subEl.className = 'item-sub';
+                const parts = [];
+                if (srv.desc) parts.push(srv.desc);
+                if (srv.url) parts.push(srv.url);
+                subEl.textContent = parts.join(' — ') || 'خدمة معروضة في الموقع';
+                text.append(titleEl, subEl);
+
+                info.append(iconBox, text);
+
+                const actions = document.createElement('div');
+                actions.className = 'item-row-actions';
+
+                const editBtn = document.createElement('button');
+                editBtn.type = 'button';
+                editBtn.className = 'btn btn-soft btn-sm';
+                editBtn.innerHTML = '<i class="fas fa-pen"></i> تعديل';
+                editBtn.addEventListener('click', () => openEditServiceModal(srv));
+
+                const upBtn = document.createElement('button');
+                upBtn.type = 'button';
+                upBtn.className = 'btn btn-soft btn-sm';
+                upBtn.disabled = index === 0;
+                upBtn.innerHTML = '<i class="fas fa-arrow-up"></i>';
+                upBtn.addEventListener('click', () => moveOrderedItem(SERVICES_PATH, services, index, -1));
+
+                const downBtn = document.createElement('button');
+                downBtn.type = 'button';
+                downBtn.className = 'btn btn-soft btn-sm';
+                downBtn.disabled = index === services.length - 1;
+                downBtn.innerHTML = '<i class="fas fa-arrow-down"></i>';
+                downBtn.addEventListener('click', () => moveOrderedItem(SERVICES_PATH, services, index, 1));
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'btn btn-danger btn-sm';
+                delBtn.innerHTML = '<i class="fas fa-trash"></i> حذف';
+                delBtn.addEventListener('click', async () => {
+                    if (!confirm(`هل تريد حذف خدمة "${srv.title}"؟`)) return;
+                    try {
+                        await rtdb.ref(`${SERVICES_PATH}/${srv.id}`).remove();
+                        await rtdb.ref(META_PATH).update({ servicesInitialized: true });
+                        showToast('تم حذف الخدمة');
+                    } catch (err) {
+                        showToast('تعذر حذف الخدمة — حدّث قواعد Realtime Database', 'error');
+                    }
+                });
+
+                actions.append(editBtn, upBtn, downBtn, delBtn);
+                row.append(info, actions);
+                listEl.appendChild(row);
+            });
+        }
+
+        document.getElementById('add-service-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('add-service-submit-btn');
+            btn.disabled = true;
+
+            try {
+                const maxOrder = services.reduce((max, item) => Math.max(max, typeof item.order === 'number' ? item.order : 0), 0);
+                await rtdb.ref(SERVICES_PATH).push().set({
+                    title: document.getElementById('service-title-input').value.trim(),
+                    desc: document.getElementById('service-desc-input').value.trim(),
+                    url: document.getElementById('service-url-input').value.trim(),
+                    icon: document.getElementById('service-icon-select').value,
+                    order: maxOrder + 1,
+                    createdAt: serverTimestamp(),
+                    updatedAt: serverTimestamp()
+                });
+                await rtdb.ref(META_PATH).update({ servicesInitialized: true });
+                e.target.reset();
+                showToast('تمت إضافة الخدمة بنجاح');
+            } catch (err) {
+                console.error(err);
+                showToast('تعذر إضافة الخدمة — حدّث قواعد Realtime Database (database.rules.json)', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        document.getElementById('restore-services-btn').addEventListener('click', async () => {
+            if (!confirm('سيتم استعادة الخدمات الافتراضية واستبدال القائمة الحالية. هل أنت متأكد؟')) return;
+            try {
+                await rtdb.ref(SERVICES_PATH).remove();
+                for (const item of DEFAULT_SERVICES) {
+                    await rtdb.ref(SERVICES_PATH).push().set({
+                        ...item,
+                        createdAt: serverTimestamp(),
+                        updatedAt: serverTimestamp()
+                    });
+                }
+                await rtdb.ref(META_PATH).update({ servicesInitialized: true });
+                showToast('تمت استعادة الخدمات الافتراضية');
+            } catch (err) {
+                showToast('تعذر استعادة الخدمات', 'error');
+            }
+        });
+
+        const editServiceModal = document.getElementById('edit-service-modal');
+        function openEditServiceModal(srv) {
+            document.getElementById('edit-service-id').value = srv.id;
+            document.getElementById('edit-service-title').value = srv.title || '';
+            document.getElementById('edit-service-desc').value = srv.desc || '';
+            document.getElementById('edit-service-url').value = srv.url || '';
+            document.getElementById('edit-service-icon').value = srv.icon || 'fas fa-cog';
+            editServiceModal.classList.add('open');
+        }
+        document.getElementById('close-edit-service-modal').addEventListener('click', () => editServiceModal.classList.remove('open'));
+        document.getElementById('cancel-edit-service-btn').addEventListener('click', () => editServiceModal.classList.remove('open'));
+
+        document.getElementById('edit-service-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('edit-service-id').value;
+            try {
+                await rtdb.ref(`${SERVICES_PATH}/${id}`).update({
+                    title: document.getElementById('edit-service-title').value.trim(),
+                    desc: document.getElementById('edit-service-desc').value.trim(),
+                    url: document.getElementById('edit-service-url').value.trim(),
+                    icon: document.getElementById('edit-service-icon').value,
+                    updatedAt: serverTimestamp()
+                });
+                editServiceModal.classList.remove('open');
+                showToast('تم تحديث الخدمة');
+            } catch (err) {
+                showToast('تعذر تحديث الخدمة', 'error');
+            }
+        });
+
+        // ======================== HOME / HERO MANAGEMENT ========================
+        function fillHomeForm(h) {
+            document.getElementById('home-site-title').value = h.siteTitle || '';
+            document.getElementById('home-site-subtitle').value = h.siteSubtitle || '';
+            document.getElementById('home-work-hours').value = h.workHours || '';
+            document.getElementById('home-holiday-text').value = h.holidayText || '';
+            document.getElementById('home-hero-badge').value = h.heroBadge || '';
+            document.getElementById('home-title-prefix').value = h.heroTitlePrefix || '';
+            document.getElementById('home-title-highlight').value = h.heroTitleHighlight || '';
+            document.getElementById('home-description').value = h.heroDescription || '';
+            document.getElementById('home-primary-btn-text').value = h.primaryBtnText || '';
+            document.getElementById('home-primary-btn-url').value = h.primaryBtnUrl || '';
+            document.getElementById('home-secondary-btn-text').value = h.secondaryBtnText || '';
+            document.getElementById('home-secondary-btn-url').value = h.secondaryBtnUrl || '';
+            document.getElementById('home-footer-copyright').value = h.footerCopyright || '';
+            document.getElementById('home-footer-credit').value = h.footerCredit || '';
+        }
+
+        document.getElementById('home-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('home-save-btn');
+            btn.disabled = true;
+            try {
+                await rtdb.ref(HOME_PATH).update({
+                    siteTitle: document.getElementById('home-site-title').value.trim(),
+                    siteSubtitle: document.getElementById('home-site-subtitle').value.trim(),
+                    workHours: document.getElementById('home-work-hours').value.trim(),
+                    holidayText: document.getElementById('home-holiday-text').value.trim(),
+                    heroBadge: document.getElementById('home-hero-badge').value.trim(),
+                    heroTitlePrefix: document.getElementById('home-title-prefix').value.trim(),
+                    heroTitleHighlight: document.getElementById('home-title-highlight').value.trim(),
+                    heroDescription: document.getElementById('home-description').value.trim(),
+                    primaryBtnText: document.getElementById('home-primary-btn-text').value.trim(),
+                    primaryBtnUrl: document.getElementById('home-primary-btn-url').value.trim(),
+                    secondaryBtnText: document.getElementById('home-secondary-btn-text').value.trim(),
+                    secondaryBtnUrl: document.getElementById('home-secondary-btn-url').value.trim(),
+                    footerCopyright: document.getElementById('home-footer-copyright').value.trim(),
+                    footerCredit: document.getElementById('home-footer-credit').value.trim(),
+                    updatedAt: serverTimestamp()
+                });
+                showToast('تم حفظ تغييرات الصفحة الرئيسية');
+            } catch (err) {
+                showToast('تعذر حفظ تغييرات الرئيسية', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        document.getElementById('restore-home-btn').addEventListener('click', async () => {
+            fillHomeForm(DEFAULT_HOME);
+            try {
+                await rtdb.ref(HOME_PATH).update({ ...DEFAULT_HOME, updatedAt: serverTimestamp() });
+                showToast('تمت استعادة نصوص الرئيسية الافتراضية');
+            } catch (err) {
+                showToast('تم تعبئة الافتراضي، اضغط حفظ للتطبيق', 'error');
+            }
+        });
+
+        // ======================== THEME / COLORS MANAGEMENT ========================
+        function updateThemePreview() {
+            const p1 = document.getElementById('theme-primary-blue').value;
+            const p2 = document.getElementById('theme-primary-green').value;
+            const g1 = document.getElementById('theme-accent-gold').value;
+            const g2 = document.getElementById('theme-accent-gold-light').value;
+            const bg = document.getElementById('theme-bg-cream').value;
+
+            document.getElementById('val-primary-blue').textContent = p1;
+            document.getElementById('val-primary-green').textContent = p2;
+            document.getElementById('val-accent-gold').textContent = g1;
+            document.getElementById('val-accent-gold-light').textContent = g2;
+            document.getElementById('val-bg-cream').textContent = bg;
+            document.getElementById('val-text-dark').textContent = document.getElementById('theme-text-dark').value;
+
+            document.getElementById('theme-preview-box').style.background = bg;
+            document.getElementById('theme-preview-hero').style.background = `linear-gradient(135deg, ${p1} 0%, ${p2} 100%)`;
+            document.getElementById('theme-preview-badge').style.color = g2;
+            document.getElementById('theme-preview-highlight').style.color = g2;
+            const previewBtn = document.getElementById('theme-preview-btn');
+            previewBtn.style.background = `linear-gradient(135deg, ${g1}, ${g2})`;
+            previewBtn.style.color = p1;
+        }
+
+        function fillThemeForm(t) {
+            document.getElementById('theme-primary-blue').value = t.primaryBlue || '#1e3a5f';
+            document.getElementById('theme-primary-green').value = t.primaryGreen || '#0d7377';
+            document.getElementById('theme-accent-gold').value = t.accentGold || '#d4a843';
+            document.getElementById('theme-accent-gold-light').value = t.accentGoldLight || '#e8c96a';
+            document.getElementById('theme-bg-cream').value = t.bgCream || '#f5f0e8';
+            document.getElementById('theme-text-dark').value = t.textDark || '#1a1a2e';
+            updateThemePreview();
+        }
+
+        [
+            'theme-primary-blue',
+            'theme-primary-green',
+            'theme-accent-gold',
+            'theme-accent-gold-light',
+            'theme-bg-cream',
+            'theme-text-dark'
+        ].forEach((id) => {
+            document.getElementById(id).addEventListener('input', updateThemePreview);
+        });
+
+        document.querySelectorAll('#theme-presets .preset-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const preset = THEME_PRESETS[btn.dataset.preset];
+                if (preset) fillThemeForm(preset);
+            });
+        });
+
+        document.getElementById('theme-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('theme-save-btn');
+            btn.disabled = true;
+            try {
+                await rtdb.ref(THEME_PATH).update({
+                    primaryBlue: document.getElementById('theme-primary-blue').value,
+                    primaryGreen: document.getElementById('theme-primary-green').value,
+                    accentGold: document.getElementById('theme-accent-gold').value,
+                    accentGoldLight: document.getElementById('theme-accent-gold-light').value,
+                    bgCream: document.getElementById('theme-bg-cream').value,
+                    textDark: document.getElementById('theme-text-dark').value,
+                    updatedAt: serverTimestamp()
+                });
+                showToast('تم حفظ وتطبيق ألوان الموقع بنجاح');
+            } catch (err) {
+                showToast('تعذر حفظ الألوان', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        document.getElementById('restore-theme-btn').addEventListener('click', async () => {
+            fillThemeForm(THEME_PRESETS.classic);
+            try {
+                await rtdb.ref(THEME_PATH).update({ ...THEME_PRESETS.classic, updatedAt: serverTimestamp() });
+                showToast('تمت استعادة الألوان الافتراضية');
+            } catch (err) {
+                showToast('تم تحديد الألوان الافتراضية، اضغط حفظ للتطبيق', 'error');
             }
         });
     </script>
